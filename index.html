@@ -1,155 +1,119 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StarBlox — Sáng Tạo Thế Giới & Chơi Cùng Bạn Bè</title>
-    <script src="https://cloudflare.com"></script>
-    <style>
-        :root {
-            --bg-space: #070b19;
-            --sidebar-bg: rgba(11, 16, 33, 0.92);
-            --card-bg: rgba(19, 27, 54, 0.85);
-            --input-bg: rgba(26, 36, 70, 0.9);
-            --green-btn: linear-gradient(135deg, #22c55e, #10b981);
-            --blue-btn: linear-gradient(135deg, #3b82f6, #2563eb);
-            --cyan: #38bdf8;
-            --gold: #fbbf24;
-            --red: #ef4444;
-            --border: rgba(255, 255, 255, 0.1);
-            --text: #f8fafc;
-            --muted: #94a3b8;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-        body { background: var(--bg-space); color: var(--text); overflow-x: hidden; min-height: 100vh; }
-
-        #starfield { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; transition: filter 0.3s; }
-        #starfield.blurred { filter: blur(6px) brightness(0.75); }
-
-        .app-shell { position: relative; z-index: 10; display: flex; min-height: 100vh; }
-
-        .sidebar {
-            width: 225px; background: var(--sidebar-bg); backdrop-filter: blur(16px);
-            border-right: 1px solid var(--border); padding: 1.2rem 0.9rem;
-            display: flex; flex-direction: column; justify-content: space-between;
-            position: fixed; top: 0; bottom: 0; left: 0; z-index: 30;
-        }
-        .brand-logo { font-size: 1.45rem; font-weight: 900; display: flex; align-items: center; gap: 8px; padding: 0.4rem 0.6rem 1.4rem; }
-        .brand-logo span { color: var(--cyan); }
-        .menu-list { display: flex; flex-direction: column; gap: 6px; }
-        .menu-btn {
-            display: flex; align-items: center; gap: 12px; width: 100%;
-            background: transparent; border: none; color: var(--muted);
-            padding: 0.72rem 1rem; border-radius: 12px; font-size: 0.92rem; font-weight: 600;
-            cursor: pointer; transition: 0.2s; text-align: left;
-        }
-        .menu-btn:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
-        .menu-btn.active { background: rgba(56, 189, 248, 0.16); color: #fff; border: 1px solid rgba(56, 189, 248, 0.3); }
-        .menu-btn.admin-link { color: var(--gold); margin-top: 10px; border: 1px dashed rgba(251, 191, 36, 0.35); }
-
-        .blur-pill {
-            background: rgba(30, 41, 59, 0.85); border: 1px solid var(--border);
-            color: #e2e8f0; padding: 0.55rem 0.9rem; border-radius: 999px;
-            font-size: 0.78rem; font-weight: 600; cursor: pointer; text-align: center;
-        }
-
-        .main-area { flex: 1; margin-left: 225px; display: flex; flex-direction: column; }
-        .topbar {
-            height: 68px; padding: 0 2rem; display: flex; align-items: center;
-            justify-content: space-between; border-bottom: 1px solid var(--border);
-            background: rgba(7, 11, 25, 0.75); backdrop-filter: blur(10px);
-            position: sticky; top: 0; z-index: 20;
-        }
-        .search-box {
-            display: flex; align-items: center; gap: 10px; background: var(--input-bg);
-            border: 1px solid var(--border); padding: 0.55rem 1.1rem; border-radius: 999px; width: 320px;
-        }
-        .search-box input { background: transparent; border: none; color: #fff; width: 100%; outline: none; font-size: 0.9rem; }
-        .user-controls { display: flex; align-items: center; gap: 12px; }
-        .currency-badge {
-            background: rgba(30, 41, 79, 0.95); border: 1px solid rgba(251, 191, 36, 0.4);
-            padding: 0.45rem 0.95rem; border-radius: 999px; font-weight: 800; font-size: 0.88rem; color: var(--gold);
-        }
-        .profile-pill {
-            background: rgba(34, 197, 94, 0.18); border: 1px solid rgba(34, 197, 94, 0.4);
-            color: #4ade80; padding: 0.45rem 1rem; border-radius: 999px; font-weight: 700; font-size: 0.88rem;
-        }
-
-        .page-content { padding: 1.8rem 2.2rem 5rem; max-width: 1380px; width: 100%; }
-        .page-view { display: none; }
-        .page-view.active { display: block; }
-
-        .welcome-banner {
-            background: linear-gradient(120deg, rgba(23, 37, 84, 0.9), rgba(30, 27, 75, 0.9));
-            border: 1px solid rgba(99, 102, 241, 0.35); border-radius: 22px;
-            padding: 1.8rem 2.2rem; display: flex; align-items: center; gap: 2rem; margin-bottom: 2.2rem;
-        }
-        .avatar-portrait {
-            width: 115px; height: 115px; border-radius: 18px;
-            background: linear-gradient(180deg, #1e293b, #0f172a);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-        }
-        .welcome-info h1 { font-size: 1.85rem; font-weight: 800; margin-bottom: 6px; }
-        .welcome-info p { color: var(--muted); font-size: 0.92rem; margin-bottom: 1.2rem; }
-        .banner-actions { display: flex; gap: 12px; flex-wrap: wrap; }
-
-        .btn-green { background: var(--green-btn); color: #052e16; border: none; padding: 0.65rem 1.35rem; border-radius: 999px; font-weight: 800; cursor: pointer; }
-        .btn-glass { background: rgba(255, 255, 255, 0.08); color: #fff; border: 1px solid var(--border); padding: 0.65rem 1.35rem; border-radius: 999px; font-weight: 700; cursor: pointer; }
-        .btn-blue { background: var(--blue-btn); color: #fff; border: none; padding: 0.65rem 1.35rem; border-radius: 999px; font-weight: 700; cursor: pointer; }
-
-        .section-heading { font-size: 1.35rem; font-weight: 800; margin-bottom: 1.1rem; display: flex; align-items: center; justify-content: space-between; }
-        .games-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 1.25rem; margin-bottom: 2.2rem; }
-        .game-tile { background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; cursor: pointer; transition: 0.2s; }
-        .game-tile:hover { transform: translateY(-5px); border-color: var(--cyan); }
-        .tile-art { height: 165px; display: flex; align-items: center; justify-content: center; }
-        .tile-meta { padding: 0.85rem 1rem; background: rgba(11, 16, 33, 0.95); }
-        .tile-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 4px; }
-        .tile-stats { font-size: 0.78rem; color: var(--muted); display: flex; gap: 12px; }
-
-        .split-panel { display: grid; grid-template-columns: 340px 1fr; gap: 1.5rem; }
-        .box-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 18px; padding: 1.4rem; }
-        .color-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
-        input[type="color"] { width: 55px; height: 38px; border: none; border-radius: 8px; cursor: pointer; }
-        #studioCanvasBox { width: 100%; height: 480px; background: #050814; border-radius: 18px; border: 1px solid rgba(56, 189, 248, 0.3); overflow: hidden; }
-
-        .admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
-        .list-item { display: flex; justify-content: space-between; align-items: center; background: rgba(15, 23, 42, 0.85); padding: 0.8rem 1rem; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 0.7rem; }
-        .btn-sm-red { background: var(--red); color: #fff; border: none; padding: 5px 11px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 0.78rem; }
-        .btn-sm-green { background: #22c55e; color: #052e16; border: none; padding: 5px 11px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 0.78rem; }
-
-        .friends-dock {
-            position: fixed; bottom: 14px; right: 20px; z-index: 40;
-            width: 280px; background: rgba(15, 23, 42, 0.96);
-            border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 14px; overflow: hidden;
-        }
-        .dock-head { padding: 0.7rem 1rem; background: rgba(30, 41, 79, 0.92); display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 700; font-size: 0.88rem; }
-        .dock-content { display: none; padding: 0.85rem; }
-        .dock-content.open { display: block; }
-
-        .modal { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.86); z-index: 100; align-items: center; justify-content: center; padding: 1rem; }
-        .modal.open { display: flex; }
-        .modal-inner { background: #0f172a; border: 1px solid var(--cyan); border-radius: 18px; width: 100%; max-width: 780px; padding: 1.5rem; }
-        .form-in { width: 100%; padding: 0.7rem; margin: 6px 0 12px; background: #1e293b; border: 1px solid #334155; border-radius: 10px; color: #fff; }
-
-        @media (max-width: 850px) {
-            .sidebar { width: 70px; padding: 1rem 0.4rem; }
-            .sidebar span.label { display: none; }
-            .main-area { margin-left: 70px; }
-            .split-panel, .admin-grid { grid-template-columns: 1fr; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StarBlox — Sáng Tạo Thế Giới & Chơi Cùng Bạn Bè</title>
+<script src="https://cloudflare.com"></script>
+<style>
+:root { --bg:#070b19; --side:rgba(11,16,33,0.92); --card:rgba(19,27,54,0.85); --inp:rgba(26,36,70,0.9); --cyan:#38bdf8; --gold:#fbbf24; --red:#ef4444; --bd:rgba(255,255,255,0.1); --txt:#f8fafc; --mut:#94a3b8; }
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif;}
+body{background:var(--bg);color:var(--txt);overflow-x:hidden;min-height:100vh;}
+#starfield{position:fixed;inset:0;width:100%;height:100%;z-index:0;transition:filter 0.3s;}
+#starfield.blurred{filter:blur(6px) brightness(0.75);}
+.app-shell{position:relative;z-index:10;display:flex;min-height:100vh;}
+.sidebar{width:225px;background:var(--side);backdrop-filter:blur(16px);border-right:1px solid var(--bd);padding:1.2rem 0.9rem;display:flex;flex-direction:column;justify-content:space-between;position:fixed;top:0;bottom:0;left:0;z-index:30;}
+.brand-logo{font-size:1.45rem;font-weight:900;display:flex;align-items:center;gap:8px;padding:0.4rem 0.6rem 1.4rem;}
+.brand-logo span{color:var(--cyan);}
+.menu-list{display:flex;flex-direction:column;gap:6px;}
+.menu-btn{display:flex;align-items:center;gap:12px;width:100%;background:transparent;border:none;color:var(--mut);padding:0.72rem 1rem;border-radius:12px;font-size:0.92rem;font-weight:600;cursor:pointer;transition:0.2s;text-align:left;}
+.menu-btn:hover{background:rgba(255,255,255,0.06);color:#fff;}
+.menu-btn.active{background:rgba(56,189,248,0.16);color:#fff;border:1px solid rgba(56,189,248,0.3);}
+.menu-btn.admin-link{color:var(--gold);margin-top:10px;border:1px dashed rgba(251,191,36,0.35);}
+.blur-pill{background:rgba(30,41,59,0.85);border:1px solid var(--bd);color:#e2e8f0;padding:0.55rem 0.9rem;border-radius:999px;font-size:0.78rem;font-weight:600;cursor:pointer;text-align:center;}
+.main-area{flex:1;margin-left:225px;display:flex;flex-direction:column;}
+.topbar{height:68px;padding:0 2rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--bd);background:rgba(7,11,25,0.75);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20;}
+.search-box{display:flex;align-items:center;gap:10px;background:var(--inp);border:1px solid var(--bd);padding:0.55rem 1.1rem;border-radius:999px;width:320px;}
+.search-box input{background:transparent;border:none;color:#fff;width:100%;outline:none;font-size:0.9rem;}
+.user-controls{display:flex;align-items:center;gap:12px;}
+.currency-badge{background:rgba(30,41,79,0.95);border:1px solid rgba(251,191,36,0.4);padding:0.45rem 0.95rem;border-radius:999px;font-weight:800;font-size:0.88rem;color:var(--gold);}
+.profile-pill{background:rgba(34,197,94,0.18);border:1px solid rgba(34,197,94,0.4);color:#4ade80;padding:0.45rem 1rem;border-radius:999px;font-weight:700;font-size:0.88rem;}
+.page-content{padding:1.8rem 2.2rem 5rem;max-width:1380px;width:100%;}
+.page-view{display:none;}
+.page-view.active{display:block;}
+.welcome-banner{background:linear-gradient(120deg,rgba(23,37,84,0.9),rgba(30,27,75,0.9));border:1px solid rgba(99,102,241,0.35);border-radius:22px;padding:1.8rem 2.2rem;display:flex;align-items:center;gap:2rem;margin-bottom:2.2rem;}
+.avatar-portrait{width:115px;height:115px;border-radius:18px;background:linear-gradient(180deg,#1e293b,#0f172a);border:1px solid rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.welcome-info h1{font-size:1.85rem;font-weight:800;margin-bottom:6px;}
+.welcome-info p{color:var(--mut);font-size:0.92rem;margin-bottom:1.2rem;}
+.banner-actions{display:flex;gap:12px;flex-wrap:wrap;}
+.btn-green{background:linear-gradient(135deg,#22c55e,#10b981);color:#052e16;border:none;padding:0.65rem 1.35rem;border-radius:999px;font-weight:800;cursor:pointer;}
+.btn-glass{background:rgba(255,255,255,0.08);color:#fff;border:1px solid var(--bd);padding:0.65rem 1.35rem;border-radius:999px;font-weight:700;cursor:pointer;}
+.btn-blue{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;border:none;padding:0.65rem 1.35rem;border-radius:999px;font-weight:700;cursor:pointer;}
+.section-heading{font-size:1.35rem;font-weight:800;margin-bottom:1.1rem;display:flex;align-items:center;justify-content:space-between;}
+.games-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:1.25rem;margin-bottom:2.2rem;}
+.game-tile{background:var(--card);border:1px solid var(--bd);border-radius:16px;overflow:hidden;cursor:pointer;transition:0.2s;}
+.game-tile:hover{transform:translateY(-5px);border-color:var(--cyan);}
+.tile-art{height:165px;display:flex;align-items:center;justify-content:center;}
+.tile-meta{padding:0.85rem 1rem;background:rgba(11,16,33,0.95);}
+.tile-title{font-weight:700;font-size:0.95rem;margin-bottom:4px;}
+.tile-stats{font-size:0.78rem;color:var(--mut);display:flex;gap:12px;}
+.split-panel{display:grid;grid-template-columns:340px 1fr;gap:1.5rem;}
+.box-card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:1.4rem;}
+.color-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;}
+input[type="color"]{width:55px;height:38px;border:none;border-radius:8px;cursor:pointer;}
+#studioCanvasBox{width:100%;height:480px;background:#050814;border-radius:18px;border:1px solid rgba(56,189,248,0.3);overflow:hidden;}
+.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;}
+.list-item{display:flex;justify-content:space-between;align-items:center;background:rgba(15,23,42,0.85);padding:0.8rem 1rem;border-radius:12px;border:1px solid var(--bd);margin-bottom:0.7rem;}
+.btn-sm-red{background:var(--red);color:#fff;border:none;padding:5px 11px;border-radius:8px;cursor:pointer;font-weight:700;font-size:0.78rem;}
+.btn-sm-green{background:#22c55e;color:#052e16;border:none;padding:5px 11px;border-radius:8px;cursor:pointer;font-weight:700;font-size:0.78rem;}
+.friends-dock{position:fixed;bottom:14px;right:20px;z-index:40;width:280px;background:rgba(15,23,42,0.96);border:1px solid rgba(56,189,248,0.35);border-radius:14px;overflow:hidden;}
+.dock-head{padding:0.7rem 1rem;background:rgba(30,41,79,0.92);display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:700;font-size:0.88rem;}
+.dock-content{display:none;padding:0.85rem;}
+.dock-content.open{display:block;}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.86);z-index:100;align-items:center;justify-content:center;padding:1rem;}
+.modal.open{display:flex;}
+.modal-inner{background:#0f172a;border:1px solid var(--cyan);border-radius:18px;width:100%;max-width:780px;padding:1.5rem;}
+.form-in{width:100%;padding:0.7rem;margin:6px 0 12px;background:#1e293b;border:1px solid #334155;border-radius:10px;color:#fff;}
+@media(max-width:850px){.sidebar{width:70px;padding:1rem 0.4rem;}.sidebar span.label{display:none;}.main-area{margin-left:70px;}.split-panel,.admin-grid{grid-template-columns:1fr;}}
+</style>
 </head>
 <body>
-
 <canvas id="starfield"></canvas>
-
 <div class="app-shell">
-    <aside class="sidebar">
-        <div>
-            <div class="brand-logo">🧊 <span>Star</span>Blox</div>
-            <nav class="menu-list">
-                <button class="menu-btn active" onclick="goPage('home', this)">🏠 <span class="label">Trang chủ</span></button>
-                <button class="menu-btn" onclick="goPage('explore', this)">🧭 <span class="label">Khám phá</span></button>
-                <button class="menu-btn" onclick="goPage('avatar', this)">👤 <span class="label">Avatar</span></button>
-                <button class="menu-btn" onclick="goPage('create', this)">🔨 <span class="label">Tạo game</span></button>
+<aside class="sidebar">
+<div>
+<div class="brand-logo">🧊 <span class="label">Star<span>Blox</span></span></div>
+<nav class="menu-list">
+<button class="menu-btn active" onclick="goPage('home',this)">🏠 <span class="label">Trang chủ</span></button>
+<button class="menu-btn" onclick="goPage('explore',this)">🧭 <span class="label">Khám phá</span></button>
+<button class="menu-btn" onclick="goPage('avatar',this)">👤 <span class="label">Avatar</span></button>
+<button class="menu-btn" onclick="goPage('create',this)">🔨 <span class="label">Tạo game</span></button>
+<button class="menu-btn" onclick="goPage('shop',this)">🛍️ <span class="label">Cửa hàng</span></button>
+<button class="menu-btn" onclick="goPage('friends',this)">👥 <span class="label">Bạn bè</span></button>
+<button class="menu-btn admin-link" onclick="goPage('admin',this)">🛡️ <span class="label">Quản lý Admin</span></button>
+</nav>
+</div>
+<button class="blur-pill" id="blurBtn" onclick="toggleBlur()">🔘 <span class="label">Làm mờ nền: Tắt</span></button>
+</aside>
+<div class="main-area">
+<header class="topbar">
+<div class="search-box"><span>🔍</span><input type="text" placeholder="Tìm game..." oninput="renderAllGameGrids(this.value)"></div>
+<div class="user-controls">
+<div class="currency-badge">⭐ <span id="starBalance">500</span></div>
+<div class="profile-pill">Stak</div>
+</div>
+</header>
+<div class="page-content">
+<section id="page-home" class="page-view active">
+<div class="welcome-banner">
+<div class="avatar-portrait"><canvas id="miniAvatarCanvas" width="100" height="100"></canvas></div>
+<div class="welcome-info">
+<h1>Xin chào, Stak!</h1>
+<p>Bạn có <strong id="bannerStars" style="color:var(--gold);">500</strong> Stars. Chọn một game để chơi hoặc tự tạo thế giới của riêng mình.</p>
+<div class="banner-actions">
+<button class="btn-green" onclick="playGameByIndex(0)">Chơi ngay ▸</button>
+<button class="btn-glass" onclick="goPage('avatar',document.querySelectorAll('.menu-btn')[2])">Tùy chỉnh avatar</button>
+<button class="btn-blue" onclick="claimDailyReward()">🎁 Nhận 60 Stars</button>
+</div>
+</div>
+</div>
+<div class="section-heading"><span>Phổ biến</span><button class="btn-glass" style="padding:0.4rem 0.9rem;font-size:0.8rem;" onclick="openModal('uploadModal')">+ Đăng game mới</button></div>
+<div class="games-row" id="popularGrid"></div>
+<div class="section-heading"><span>Mới cập nhật</span></div>
+<div class="games-row" id="recentGrid"></div>
+</section>
+<section id="page-explore" class="page-view">
+<div class="section-heading"><span>🧭 Khám Phá Tất Cả Thế Giới</span><button class="btn-green" onclick="openModal('uploadModal')">+ Tải Lên Game HTML</button></div>
+<div class="games-row" id="allGamesGrid"></div>
+</section>
+<section id="page-avatar" class="page-view">
