@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StarBlox — Sáng Tạo Thế Giới & Chơi Cùng Bạn Bè</title>
+    <title>StarBlox — Tạo Game Khối Vuông & Chơi Cùng Bạn Bè</title>
     <script src="https://cloudflare.com"></script>
     <style>
         :root {
@@ -20,21 +20,16 @@
             --text: #f8fafc;
             --muted: #94a3b8;
         }
-
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
         body { background: var(--bg-space); color: var(--text); overflow-x: hidden; min-height: 100vh; }
 
-        /* Nền vũ trụ sao chuyển động */
         #starfield {
             position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0;
             transition: filter 0.3s ease;
         }
         #starfield.blurred { filter: blur(6px) brightness(0.75); }
 
-        /* ================= BỐ CỤC CHÍNH (SIDEBAR + MAIN) ================= */
-        .app-shell {
-            position: relative; z-index: 10; display: flex; min-height: 100vh;
-        }
+        .app-shell { position: relative; z-index: 10; display: flex; min-height: 100vh; }
 
         /* Thanh menu dọc bên trái */
         .sidebar {
@@ -48,7 +43,6 @@
             padding: 0.4rem 0.6rem 1.4rem; letter-spacing: 0.5px;
         }
         .brand-logo span { color: var(--cyan); }
-
         .menu-list { display: flex; flex-direction: column; gap: 6px; }
         .menu-btn {
             display: flex; align-items: center; gap: 12px; width: 100%;
@@ -57,10 +51,7 @@
             cursor: pointer; transition: 0.2s; text-align: left;
         }
         .menu-btn:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
-        .menu-btn.active {
-            background: rgba(56, 189, 248, 0.16); color: #fff;
-            border: 1px solid rgba(56, 189, 248, 0.3);
-        }
+        .menu-btn.active { background: rgba(56, 189, 248, 0.16); color: #fff; border: 1px solid rgba(56, 189, 248, 0.3); }
         .menu-btn.admin-link { color: var(--gold); margin-top: 10px; border: 1px dashed rgba(251, 191, 36, 0.35); }
 
         .blur-pill {
@@ -69,12 +60,8 @@
             font-size: 0.78rem; font-weight: 600; cursor: pointer; text-align: center;
         }
 
-        /* Khu vực nội dung bên phải */
-        .main-area {
-            flex: 1; margin-left: 225px; display: flex; flex-direction: column;
-        }
-
-        /* Thanh trên cùng */
+        /* Khu vực chính */
+        .main-area { flex: 1; margin-left: 225px; display: flex; flex-direction: column; }
         .topbar {
             height: 68px; padding: 0 2rem; display: flex; align-items: center;
             justify-content: space-between; border-bottom: 1px solid var(--border);
@@ -86,9 +73,7 @@
             border: 1px solid var(--border); padding: 0.55rem 1.1rem;
             border-radius: 999px; width: 340px;
         }
-        .search-box input {
-            background: transparent; border: none; color: #fff; width: 100%; outline: none; font-size: 0.9rem;
-        }
+        .search-box input { background: transparent; border: none; color: #fff; width: 100%; outline: none; font-size: 0.9rem; }
         .user-controls { display: flex; align-items: center; gap: 12px; }
         .currency-badge {
             background: rgba(30, 41, 79, 0.9); border: 1px solid rgba(251, 191, 36, 0.4);
@@ -105,7 +90,7 @@
         .page-view.active { display: block; animation: fadeUp 0.25s ease; }
         @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* ================= BANNER CHÀO MỪNG Ở TRANG CHỦ ================= */
+        /* Banner chào mừng */
         .welcome-banner {
             background: linear-gradient(120deg, rgba(23, 37, 84, 0.85), rgba(30, 27, 75, 0.85));
             border: 1px solid rgba(99, 102, 241, 0.3); border-radius: 22px;
@@ -133,54 +118,33 @@
             padding: 0.65rem 1.35rem; border-radius: 999px; font-weight: 700; font-size: 0.9rem;
             cursor: pointer; transition: 0.2s;
         }
-        .btn-glass:hover { background: rgba(255, 255, 255, 0.14); }
         .btn-blue {
             background: var(--blue-btn); color: #fff; border: none;
             padding: 0.65rem 1.35rem; border-radius: 999px; font-weight: 700; font-size: 0.9rem;
             cursor: pointer; transition: 0.2s;
         }
 
-        /* ================= LƯỚI GAME ĐẢO KHỐI VUÔNG 3D ================= */
-        .section-heading {
-            font-size: 1.35rem; font-weight: 800; margin-bottom: 1.1rem;
-            display: flex; align-items: center; justify-content: space-between;
-        }
-        .games-row {
-            display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
-            gap: 1.25rem; margin-bottom: 2.2rem;
-        }
+        /* Lưới thẻ game */
+        .section-heading { font-size: 1.35rem; font-weight: 800; margin-bottom: 1.1rem; display: flex; align-items: center; justify-content: space-between; }
+        .games-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 1.25rem; margin-bottom: 2.2rem; }
         .game-tile {
             background: var(--card-bg); border: 1px solid var(--border);
             border-radius: 16px; overflow: hidden; cursor: pointer; transition: 0.25s;
         }
-        .game-tile:hover {
-            transform: translateY(-6px); border-color: var(--cyan);
-            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
-        }
-        .tile-art {
-            height: 165px; display: flex; align-items: center; justify-content: center; position: relative;
-        }
-        .tile-meta { padding: 0.85rem 1rem; background: rgba(11, 16, 33, 0.9); }
+        .game-tile:hover { transform: translateY(-6px); border-color: var(--cyan); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5); }
+        .tile-art { height: 165px; display: flex; align-items: center; justify-content: center; position: relative; }
+        .tile-meta { padding: 0.85rem 1rem; background: rgba(11, 16, 33, 0.92); }
         .tile-title { font-weight: 700; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 4px; }
         .tile-stats { font-size: 0.78rem; color: var(--muted); display: flex; gap: 12px; }
 
-        /* ================= XƯỞNG AVATAR & TẠO GAME ================= */
-        .split-panel {
-            display: grid; grid-template-columns: 340px 1fr; gap: 1.5rem;
-        }
-        .box-card {
-            background: var(--card-bg); border: 1px solid var(--border);
-            border-radius: 18px; padding: 1.4rem;
-        }
+        /* Xưởng Avatar & Tạo game */
+        .split-panel { display: grid; grid-template-columns: 340px 1fr; gap: 1.5rem; }
+        .box-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 18px; padding: 1.4rem; }
         .color-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
         input[type="color"] { width: 55px; height: 38px; border: none; border-radius: 8px; cursor: pointer; background: transparent; }
+        #studioCanvasBox { width: 100%; height: 480px; background: #050814; border-radius: 18px; border: 1px solid rgba(56, 189, 248, 0.3); overflow: hidden; position: relative; }
 
-        #studioCanvasBox {
-            width: 100%; height: 480px; background: #050814; border-radius: 18px;
-            border: 1px solid rgba(56, 189, 248, 0.3); overflow: hidden; position: relative;
-        }
-
-        /* ================= TRANG QUẢN LÝ ADMIN ================= */
+        /* Trang Quản lý Admin */
         .admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
         .list-item {
             display: flex; justify-content: space-between; align-items: center;
@@ -190,6 +154,17 @@
         .btn-sm-red { background: var(--red); color: #fff; border: none; padding: 5px 11px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 0.78rem; }
         .btn-sm-green { background: #22c55e; color: #052e16; border: none; padding: 5px 11px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 0.78rem; }
 
-        /* ================= CỬA SỔ BẠN BÈ GÓC DƯỚI PHẢI ================= */
+        /* Cửa sổ Bạn bè góc dưới */
         .friends-dock {
-            position: fixed; bottom: 14px; right: 70px; z-index: 40;
+            position: fixed; bottom: 14px; right: 20px; z-index: 40;
+            width: 280px; background: rgba(15, 23, 42, 0.96);
+            border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 14px; overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+        }
+        .dock-head { padding: 0.7rem 1rem; background: rgba(30, 41, 79, 0.92); display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 700; font-size: 0.88rem; }
+        .dock-content { display: none; padding: 0.85rem; }
+        .dock-content.open { display: block; }
+
+        /* Modal */
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.86); z-index: 100; align-items: center; justify-content: center; padding: 1rem; }
+        .modal.open { display: flex; }
