@@ -90,7 +90,7 @@ input[type="color"]{width:55px;height:38px;border:none;border-radius:8px;cursor:
 <div class="search-box"><span>🔍</span><input type="text" placeholder="Tìm game..." oninput="renderAllGameGrids(this.value)"></div>
 <div class="user-controls">
 <div class="currency-badge">⭐ <span id="starBalance">500</span></div>
-<div class="profile-pill">Stak</div>
+<div class="profile-pill">🟩 Stak</div>
 </div>
 </header>
 <div class="page-content">
@@ -117,3 +117,144 @@ input[type="color"]{width:55px;height:38px;border:none;border-radius:8px;cursor:
 <div class="games-row" id="allGamesGrid"></div>
 </section>
 <section id="page-avatar" class="page-view">
+<h2 style="margin-bottom:1.2rem;">👤 Xưởng Tùy Chỉnh Nhân Vật Khối Vuông</h2>
+<div class="split-panel">
+<div class="box-card" style="display:flex;flex-direction:column;align-items:center;justify-content:center;">
+<canvas id="bigAvatarCanvas" width="220" height="240"></canvas>
+<p style="color:var(--mut);font-size:0.85rem;margin-top:10px;">Xem trước nhân vật của bạn</p>
+</div>
+<div class="box-card">
+<h3 style="margin-bottom:1.2rem;">Phối Màu Trang Phục</h3>
+<div class="color-row"><span>Màu đầu & tay (Da):</span><input type="color" id="colSkin" value="#facc15" onchange="updateAvatarColors()"></div>
+<div class="color-row"><span>Màu áo giáp thân:</span><input type="color" id="colShirt" value="#22c55e" onchange="updateAvatarColors()"></div>
+<div class="color-row"><span>Màu quần:</span><input type="color" id="colPants" value="#2563eb" onchange="updateAvatarColors()"></div>
+<button class="btn-green" style="width:100%;margin-top:1rem;" onclick="alert('Đã lưu ngoại hình nhân vật!')">Lưu Ngoại Hình</button>
+</div>
+</div>
+</section>
+<section id="page-create" class="page-view">
+<div class="section-heading">
+<span>🔨 Xưởng Tạo Game 3D (Click đặt khối • Chuột phải xoay)</span>
+<div style="display:flex;gap:10px;"><input type="color" id="studioBlockColor" value="#38bdf8"><button class="btn-glass" onclick="clearStudioBlocks()">Xóa Sàn</button><button class="btn-green" onclick="publishStudioMap()">🚀 Xuất Bản Lên Trang Chủ</button></div>
+</div>
+<div id="studioCanvasBox"></div>
+</section>
+<section id="page-shop" class="page-view">
+<h2 style="margin-bottom:1.2rem;">🛍️ Cửa Hàng Trang Bị & Vật Phẩm</h2>
+<div class="games-row" id="shopGrid"></div>
+</section>
+<section id="page-friends" class="page-view">
+<h2 style="margin-bottom:1.2rem;">👥 Danh Sách Bạn Bè & Cộng Đồng</h2>
+<div class="box-card" style="max-width:600px;">
+<div style="display:flex;gap:10px;margin-bottom:1rem;"><input type="text" id="friendNameInput" class="form-in" style="margin:0;" placeholder="Nhập tên người chơi muốn kết bạn..."><button class="btn-green" onclick="addNewFriend()">Kết bạn</button></div>
+<div id="friendsPageList"></div>
+</div>
+</section>
+<section id="page-admin" class="page-view">
+<div class="section-heading">
+<span style="color:var(--gold);">🛡️ Bảng Điều Khiển Quản Lý Game & Người Chơi (Admin)</span>
+<button class="btn-blue" onclick="adminGiftStars()">+ Tự Tặng 500 Stars</button>
+</div>
+<div class="admin-grid">
+<div class="box-card"><h3 style="margin-bottom:1rem;">🎮 Quản Lý Tất Cả Game Trên Web</h3><div id="adminGameList"></div></div>
+<div class="box-card"><h3 style="margin-bottom:1rem;">👥 Quản Lý Tài Khoản Người Chơi</h3><div id="adminPlayerList"></div></div>
+</div>
+</section>
+</div>
+</div>
+</div>
+<div class="friends-dock">
+<div class="dock-head" onclick="toggleFriendsDock()"><span>👥 Bạn bè (<span id="friendCount">2</span>)</span><span id="dockChevron">▲</span></div>
+<div class="dock-content" id="dockContent">
+<div id="miniChatBox" style="height:130px;overflow-y:auto;font-size:0.8rem;background:#070b19;padding:8px;border-radius:8px;margin-bottom:8px;"></div>
+<form onsubmit="sendDockMessage(event)" style="display:flex;gap:6px;"><input type="text" id="dockMsgInput" style="flex:1;padding:6px;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:0.8rem;" placeholder="Nhắn tin..."><button type="submit" class="btn-sm-green">Gửi</button></form>
+</div>
+</div>
+<div class="modal" id="playModal">
+<div class="modal-inner">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;"><h3 id="playingGameTitle">Đang chơi</h3><button class="btn-sm-red" onclick="closeModal('playModal')">Đóng (ESC)</button></div>
+<div id="gameFrameHost" style="width:100%;height:430px;background:#000;border-radius:12px;overflow:hidden;"></div>
+</div>
+</div>
+<div class="modal" id="uploadModal">
+<div class="modal-inner" style="max-width:480px;">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;"><h3>🚀 Đăng Game Lên StarBlox</h3><button class="btn-sm-red" onclick="closeModal('uploadModal')">X</button></div>
+<form onsubmit="publishUploadedGame(event)">
+<label style="font-size:0.82rem;color:var(--cyan);">Tên trò chơi</label><input type="text" id="newGTitle" class="form-in" required placeholder="VD: Bắn Súng Khối Vuông">
+<label style="font-size:0.82rem;color:var(--cyan);">Màu nền thẻ game</label>
+<select id="newGGradient" class="form-in">
+<option value="linear-gradient(135deg,#1d4ed8,#06b6d4)">Xanh Dương Ngọc</option>
+<option value="linear-gradient(135deg,#be185d,#f43f5e)">Hồng Đỏ Năng Lượng</option>
+<option value="linear-gradient(135deg,#047857,#10b981)">Xanh Lục Bảo</option>
+<option value="linear-gradient(135deg,#6d28d9,#c084fc)">Tím Vũ Trụ</option>
+</select>
+<label style="font-size:0.82rem;color:var(--cyan);">Mã code HTML của game</label><textarea id="newGCode" class="form-in" rows="4" required placeholder="Dán code HTML/JS game vào đây..."></textarea>
+<button type="submit" class="btn-green" style="width:100%;">Xuất Bản Ngay</button>
+</form>
+</div>
+</div>
+<script>
+const starCanvas=document.getElementById('starfield'),sCtx=starCanvas.getContext('2d');let sw,sh;
+function resizeStars(){sw=starCanvas.width=window.innerWidth;sh=starCanvas.height=window.innerHeight;}
+window.addEventListener('resize',resizeStars);resizeStars();
+const stars=Array.from({length:160},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.8+0.4,speed:Math.random()*0.0003+0.0001}));
+function drawStars(){sCtx.fillStyle='#070b19';sCtx.fillRect(0,0,sw,sh);stars.forEach(s=>{s.y-=s.speed;if(s.y<0)s.y=1;sCtx.fillStyle='rgba(255,255,255,0.8)';sCtx.beginPath();sCtx.arc(s.x*sw,s.y*sh,s.r,0,Math.PI*2);sCtx.fill();});requestAnimationFrame(drawStars);}
+drawStars();
+function toggleBlur(){starCanvas.classList.toggle('blurred');const b=starCanvas.classList.contains('blurred');document.getElementById('blurBtn').innerHTML=b?'🔵 <span class="label">Làm mờ nền: Bật</span>':'🔘 <span class="label">Làm mờ nền: Tắt</span>';}
+
+function generateIsometricIslandDataURL(palette){
+const c=document.createElement('canvas');c.width=220;c.height=165;const ctx=c.getContext('2d'),cx=110,cy=62,tw=14,th=7;
+for(let x=-3;x<=3;x++){for(let y=-3;y<=3;y++){if(Math.abs(x)+Math.abs(y)>4)continue;const h=Math.floor(Math.random()*3)+1,col=palette[Math.floor(Math.random()*palette.length)],ix=cx+(x-y)*tw,iy=cy+(x+y)*th;
+for(let z=0;z<h;z++){const ty=iy-z*8;ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(ix,ty);ctx.lineTo(ix+tw,ty+th);ctx.lineTo(ix,ty+th*2);ctx.lineTo(ix-tw,ty+th);ctx.closePath();ctx.fill();
+ctx.fillStyle='rgba(0,0,0,0.22)';ctx.beginPath();ctx.moveTo(ix-tw,ty+th);ctx.lineTo(ix,ty+th*2);ctx.lineTo(ix,ty+th*2+8);ctx.lineTo(ix-tw,ty+th+8);ctx.closePath();ctx.fill();
+ctx.fillStyle='rgba(0,0,0,0.4)';ctx.beginPath();ctx.moveTo(ix+tw,ty+th);ctx.lineTo(ix,ty+th*2);ctx.lineTo(ix,ty+th*2+8);ctx.lineTo(ix+tw,ty+th+8);ctx.closePath();ctx.fill();}}}
+return c.toDataURL();
+}
+
+let userStars=500;
+let gameList=[
+{title:"RIVALS FPS",likes:94,playing:31,bg:"linear-gradient(135deg,#1d4ed8,#06b6d4)",palette:['#38bdf8','#22c55e','#f8fafc','#64748b'],code:`<body style="margin:0;background:#0f172a;color:#38bdf8;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;"><h2>🎯 RIVALS FPS ARENA</h2><button onclick="this.innerText='💥 Headshot! +100 điểm'" style="padding:14px 28px;font-size:18px;background:#22c55e;border:none;border-radius:10px;font-weight:bold;cursor:pointer;">Bắn Mục Tiêu</button></body>`},
+{title:"Pixel Zombie Arena",likes:88,playing:13,bg:"linear-gradient(135deg,#be185d,#f43f5e)",palette:['#e2e8f0','#94a3b8','#ef4444','#475569'],code:`<body style="margin:0;background:#1e1b4b;color:#f43f5e;display:flex;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;"><h2>🧟 Sinh Tồn Đại Dịch Zombie!</h2></body>`},
+{title:"Đảo Kho Báu 3D",likes:91,playing:19,bg:"linear-gradient(135deg,#047857,#10b981)",palette:['#34d399','#1e293b','#38bdf8','#059669'],code:`<body style="margin:0;background:#064e3b;color:#fff;display:flex;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;"><h2>🏝️ Khám Phá Đảo Kho Báu!</h2></body>`},
+{title:"FC Mobile 3D — 11v11",likes:85,playing:11,bg:"linear-gradient(135deg,#4338ca,#6366f1)",palette:['#f8fafc','#3b82f6','#94a3b8','#22c55e'],code:`<body style="margin:0;background:#166534;color:#fff;display:flex;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;"><h2>⚽ Sút Phạt Đền 11v11!</h2></body>`},
+{title:"HAPPY CITY 3D",likes:96,playing:27,bg:"linear-gradient(135deg,#6d28d9,#c084fc)",palette:['#38bdf8','#4ade80','#facc15','#f8fafc'],code:`<body style="margin:0;background:#0f172a;color:#4ade80;display:flex;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;"><h2>🏙️ Chào mừng tới Thành Phố Hạnh Phúc!</h2></body>`}
+];
+let playersDB=[{name:"Stak (Bạn - Admin)",role:"admin",banned:false},{name:"CyberBuilder99",role:"player",banned:false},{name:"HackerClone01",role:"player",banned:true}];
+let friends=["CyberBuilder99","AstroGirl"],chatLogs=["<strong>CyberBuilder99:</strong> Chào Stak! Vào chơi Rivals FPS không?"];
+gameList.forEach(g=>g.thumbUrl=generateIsometricIslandDataURL(g.palette));
+
+function createCardHTML(g,idx){return `<div class="game-tile" onclick="playGameByIndex(${idx})"><div class="tile-art" style="background:${g.bg};"><img src="${g.thumbUrl}" style="width:185px;height:140px;object-fit:contain;"></div><div class="tile-meta"><div class="tile-title">${g.title}</div><div class="tile-stats"><span>👍 ${g.likes}%</span><span>👤 ${g.playing}</span></div></div></div>`;}
+function renderAllGameGrids(f=''){
+const fl=gameList.map((g,i)=>({g,i})).filter(x=>x.g.title.toLowerCase().includes(f.toLowerCase()));
+document.getElementById('popularGrid').innerHTML=fl.map(x=>createCardHTML(x.g,x.i)).join('');
+document.getElementById('recentGrid').innerHTML=[...fl].reverse().map(x=>createCardHTML(x.g,x.i)).join('');
+document.getElementById('allGamesGrid').innerHTML=fl.map(x=>createCardHTML(x.g,x.i)).join('');
+renderAdminPanel();
+}
+function playGameByIndex(i){const g=gameList[i];if(!g)return;document.getElementById('playingGameTitle').innerText=`🎮 ${g.title}`;document.getElementById('gameFrameHost').innerHTML=`<iframe srcdoc="${g.code.replace(/"/g,'&quot;')}" style="width:100%;height:100%;border:none;" sandbox="allow-scripts"></iframe>`;openModal('playModal');}
+function publishUploadedGame(e){e.preventDefault();gameList.unshift({title:document.getElementById('newGTitle').value,likes:100,playing:1,bg:document.getElementById('newGGradient').value,palette:['#38bdf8','#22c55e','#facc15','#f8fafc'],thumbUrl:generateIsometricIslandDataURL(['#38bdf8','#22c55e','#facc15','#f8fafc']),code:document.getElementById('newGCode').value});renderAllGameGrids();closeModal('uploadModal');e.target.reset();}
+function claimDailyReward(){userStars+=60;updateStarsUI();alert('🎁 Bạn đã nhận +60 Stars!');}
+function updateStarsUI(){document.getElementById('starBalance').innerText=userStars;document.getElementById('bannerStars').innerText=userStars;}
+
+let avatarColors={skin:'#facc15',shirt:'#22c55e',pants:'#2563eb'};
+function drawBlockCharacter(id,sc){
+const c=document.getElementById(id),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);const cx=c.width/2,top=16*sc;
+ctx.fillStyle=avatarColors.skin;ctx.fillRect(cx-14*sc,top,28*sc,26*sc);ctx.fillStyle='#0f172a';ctx.fillRect(cx-7*sc,top+8*sc,3*sc,4*sc);ctx.fillRect(cx+4*sc,top+8*sc,3*sc,4*sc);ctx.beginPath();ctx.arc(cx,top+16*sc,5*sc,0,Math.PI);ctx.stroke();
+ctx.fillStyle=avatarColors.shirt;ctx.fillRect(cx-18*sc,top+28*sc,36*sc,36*sc);
+ctx.fillStyle=avatarColors.skin;ctx.fillRect(cx-28*sc,top+28*sc,9*sc,34*sc);ctx.fillRect(cx+19*sc,top+28*sc,9*sc,34*sc);
+ctx.fillStyle=avatarColors.pants;ctx.fillRect(cx-17*sc,top+66*sc,16*sc,34*sc);ctx.fillRect(cx+1*sc,top+66*sc,16*sc,34*sc);
+}
+function updateAvatarColors(){avatarColors.skin=document.getElementById('colSkin').value;avatarColors.shirt=document.getElementById('colShirt').value;avatarColors.pants=document.getElementById('colPants').value;drawBlockCharacter('miniAvatarCanvas',0.85);drawBlockCharacter('bigAvatarCanvas',1.9);}
+
+let studioReady=false,sScene,sCam,sRenderer,sBlocks=[];
+function initStudio3D(){
+if(studioReady||!window.THREE)return;const box=document.getElementById('studioCanvasBox');sScene=new THREE.Scene();sScene.background=new THREE.Color(0x050814);sCam=new THREE.PerspectiveCamera(55,(box.clientWidth||800)/480,0.1,500);sCam.position.set(12,12,12);sCam.lookAt(0,0,0);
+sRenderer=new THREE.WebGLRenderer({antialias:true});sRenderer.setSize(box.clientWidth||800,480);box.appendChild(sRenderer.domElement);
+sScene.add(new THREE.AmbientLight(0xffffff,0.8));const dl=new THREE.DirectionalLight(0xffffff,0.9);dl.position.set(10,20,10);sScene.add(dl);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(24,24),new THREE.MeshStandardMaterial({color:0x0f172a}));floor.rotation.x=-Math.PI/2;sScene.add(floor);sScene.add(new THREE.GridHelper(24,24,0x38bdf8,0x1e293b));
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
+sRenderer.domElement.addEventListener('pointerdown',e=>{if(e.button!==0)return;const r=sRenderer.domElement.getBoundingClientRect();mouse.x=((e.clientX-r.left)/r.width)*2-1;mouse.y=-((e.clientY-r.top)/r.height)*2+1;ray.setFromCamera(mouse,sCam);const hits=ray.intersectObjects([floor,...sBlocks]);if(hits.length>0){const p=hits[0].point.clone().add(hits[0].face.normal.clone().multiplyScalar(0.5)),col=document.getElementById('studioBlockColor').value,m=new THREE.Mesh(new THREE.BoxGeometry(0.98,0.98,0.98),new THREE.MeshStandardMaterial({color:col}));m.position.set(Math.round(p.x),Math.max(0.5,Math.floor(p.y)+0.5),Math.round(p.z));sScene.add(m);sBlocks.push(m);}});
+let drag=false,px=0,ang=0.8;sRenderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());sRenderer.domElement.addEventListener('mousedown',e=>{if(e.button===2){drag=true;px=e.clientX;}});window.addEventListener('mouseup',()=>drag=false);window.addEventListener('mousemove',e=>{if(!drag)return;ang+=(e.clientX-px)*0.01;px=e.clientX;sCam.position.x=Math.cos(ang)*15;sCam.position.z=Math.sin(ang)*15;sCam.lookAt(0,1,0);});
+function loop(){requestAnimationFrame(loop);sRenderer.render(sScene,sCam);}loop();studioReady=true;
+}
+function clearStudioBlocks(){sBlocks.forEach(b=>sScene.remove(b));sBlocks=[];}
