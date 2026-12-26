@@ -3,123 +3,103 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>StarBlox — Sáng Tạo Thế Giới & Chơi Cùng Bạn Bè</title>
+<title>StarBlox — Vũ Trụ Sáng Tạo 3D (Noel Edition)</title>
+<script src="https://cloudflare.com"></script>
 <style>
-:root{--bg:#070b19;--side:rgba(11,16,33,0.96);--card:rgba(19,27,54,0.9);--inp:rgba(26,36,70,0.9);--cyan:#38bdf8;--gold:#fbbf24;--red:#ef4444;--bd:rgba(255,255,255,0.1);--txt:#f8fafc;--mut:#94a3b8;}
+:root{--bg:#070c1b;--side:rgba(11,17,36,0.95);--card:rgba(20,29,58,0.88);--inp:rgba(28,39,77,0.92);--cyan:#38bdf8;--green:#22c55e;--gold:#fbbf24;--red:#ef4444;--bd:rgba(255,255,255,0.1);--txt:#f8fafc;--mut:#94a3b8;}
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif;}
 html,body{width:100%;max-width:100%;overflow-x:hidden;background:var(--bg);color:var(--txt);min-height:100vh;}
-#starfield{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;transition:filter 0.3s;}
-#starfield.blurred{filter:blur(6px) brightness(0.75);}
+#snowCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;transition:filter 0.3s;}
+#snowCanvas.blurred{filter:blur(5px) brightness(0.75);}
 
-.app-shell{position:relative;z-index:10;display:flex;width:100%;min-height:100vh;}
-.sidebar{width:210px;flex-shrink:0;background:var(--side);backdrop-filter:blur(16px);border-right:1px solid var(--bd);padding:1.2rem 0.75rem;display:flex;flex-direction:column;justify-content:space-between;position:sticky;top:0;height:100vh;z-index:30;}
+/* Dải đèn Noel trên mép màn hình */
+.xmas-lights{position:fixed;top:0;left:0;right:0;height:6px;z-index:90;background:repeating-linear-gradient(90deg,#ef4444 0 25px,#22c55e 25px 50px,#38bdf8 50px 75px,#facc15 75px 100px);box-shadow:0 2px 12px rgba(255,255,255,0.3);}
+
+.app-shell{position:relative;z-index:10;display:flex;width:100%;min-height:100vh;padding-top:6px;}
+.sidebar{width:215px;flex-shrink:0;background:var(--side);backdrop-filter:blur(16px);border-right:1px solid var(--bd);padding:1.1rem 0.8rem;display:flex;flex-direction:column;justify-content:space-between;position:sticky;top:6px;height:calc(100vh - 6px);z-index:30;}
 .brand-logo{font-size:1.4rem;font-weight:900;display:flex;align-items:center;gap:8px;padding:0.3rem 0.5rem 1.3rem;}
 .brand-logo span{color:var(--cyan);}
 .menu-list{display:flex;flex-direction:column;gap:5px;}
-.menu-btn{display:flex;align-items:center;gap:10px;width:100%;background:transparent;border:none;color:var(--mut);padding:0.7rem 0.9rem;border-radius:12px;font-size:0.9rem;font-weight:600;cursor:pointer;transition:0.2s;text-align:left;}
+.menu-btn{display:flex;align-items:center;gap:11px;width:100%;background:transparent;border:none;color:var(--mut);padding:0.7rem 0.95rem;border-radius:12px;font-size:0.9rem;font-weight:600;cursor:pointer;transition:0.2s;text-align:left;}
 .menu-btn:hover{background:rgba(255,255,255,0.07);color:#fff;}
 .menu-btn.active{background:rgba(56,189,248,0.18);color:#fff;border:1px solid rgba(56,189,248,0.35);}
 .menu-btn.admin-link{color:var(--gold);margin-top:8px;border:1px dashed rgba(251,191,36,0.4);}
-.blur-pill{background:rgba(30,41,59,0.9);border:1px solid var(--bd);color:#e2e8f0;padding:0.55rem 0.8rem;border-radius:999px;font-size:0.76rem;font-weight:600;cursor:pointer;text-align:center;}
+.blur-pill{background:rgba(30,41,59,0.9);border:1px solid var(--bd);color:#e2e8f0;padding:0.55rem 0.85rem;border-radius:999px;font-size:0.76rem;font-weight:600;cursor:pointer;text-align:center;}
 
 .main-area{flex:1;min-width:0;display:flex;flex-direction:column;}
-.topbar{min-height:66px;padding:0.6rem 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--bd);background:rgba(7,11,25,0.88);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20;}
-.search-box{display:flex;align-items:center;gap:8px;background:var(--inp);border:1px solid var(--bd);padding:0.48rem 1rem;border-radius:999px;width:100%;max-width:270px;}
+.topbar{min-height:66px;padding:0.6rem 1.6rem;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--bd);background:rgba(7,12,27,0.85);backdrop-filter:blur(10px);position:sticky;top:6px;z-index:20;}
+.search-box{display:flex;align-items:center;gap:8px;background:var(--inp);border:1px solid var(--bd);padding:0.5rem 1rem;border-radius:999px;width:100%;max-width:300px;}
 .search-box input{background:transparent;border:none;color:#fff;width:100%;outline:none;font-size:0.88rem;}
 .user-controls{display:flex;align-items:center;gap:10px;}
-.currency-badge{background:rgba(30,41,79,0.95);border:1px solid rgba(251,191,36,0.45);padding:0.4rem 0.85rem;border-radius:999px;font-weight:800;font-size:0.85rem;color:var(--gold);}
-.profile-pill{background:rgba(34,197,94,0.18);border:1px solid rgba(34,197,94,0.45);color:#4ade80;padding:0.4rem 0.9rem;border-radius:999px;font-weight:700;font-size:0.85rem;}
+.currency-badge{background:rgba(30,41,79,0.95);border:1px solid rgba(251,191,36,0.45);padding:0.42rem 0.9rem;border-radius:999px;font-weight:800;font-size:0.85rem;color:var(--gold);}
+.profile-pill{background:rgba(34,197,94,0.18);border:1px solid rgba(34,197,94,0.45);color:#4ade80;padding:0.42rem 0.95rem;border-radius:999px;font-weight:700;font-size:0.85rem;}
 
-.page-content{padding:1.5rem 1.5rem 5rem;width:100%;max-width:100%;}
+.page-content{padding:1.6rem 1.8rem 5rem;width:100%;}
 .page-view{display:none;width:100%;}
 .page-view.active{display:block;}
 
-.welcome-banner{background:linear-gradient(120deg,rgba(23,37,84,0.92),rgba(30,27,75,0.92));border:1px solid rgba(99,102,241,0.38);border-radius:20px;padding:1.5rem;display:flex;align-items:center;gap:1.4rem;flex-wrap:wrap;margin-bottom:1.8rem;}
-.avatar-portrait{width:96px;height:96px;border-radius:16px;background:linear-gradient(180deg,#1e293b,#0f172a);border:1px solid rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.welcome-banner{background:linear-gradient(120deg,rgba(23,37,84,0.92),rgba(30,27,75,0.92));border:1px solid rgba(99,102,241,0.38);border-radius:20px;padding:1.5rem;display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;margin-bottom:1.8rem;}
+.avatar-portrait{width:98px;height:98px;border-radius:16px;background:linear-gradient(180deg,#1e293b,#0f172a);border:1px solid rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
 .welcome-info{flex:1;min-width:220px;}
 .welcome-info h1{font-size:1.65rem;font-weight:800;margin-bottom:6px;}
 .welcome-info p{color:var(--mut);font-size:0.9rem;margin-bottom:1rem;}
 .banner-actions{display:flex;gap:10px;flex-wrap:wrap;}
 
-.btn-green{background:linear-gradient(135deg,#22c55e,#10b981);color:#052e16;border:none;padding:0.58rem 1.2rem;border-radius:999px;font-weight:800;font-size:0.86rem;cursor:pointer;}
-.btn-glass{background:rgba(255,255,255,0.09);color:#fff;border:1px solid var(--bd);padding:0.58rem 1.2rem;border-radius:999px;font-weight:700;font-size:0.86rem;cursor:pointer;}
-.btn-blue{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;border:none;padding:0.58rem 1.2rem;border-radius:999px;font-weight:700;font-size:0.86rem;cursor:pointer;}
+.btn-green{background:linear-gradient(135deg,#22c55e,#10b981);color:#052e16;border:none;padding:0.62rem 1.3rem;border-radius:999px;font-weight:800;font-size:0.88rem;cursor:pointer;}
+.btn-glass{background:rgba(255,255,255,0.09);color:#fff;border:1px solid var(--bd);padding:0.62rem 1.3rem;border-radius:999px;font-weight:700;font-size:0.88rem;cursor:pointer;}
+.btn-blue{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;border:none;padding:0.62rem 1.3rem;border-radius:999px;font-weight:700;font-size:0.88rem;cursor:pointer;}
 
-.section-heading{font-size:1.25rem;font-weight:800;margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
-.games-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:1.1rem;margin-bottom:2rem;}
+.section-heading{font-size:1.3rem;font-weight:800;margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.games-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:1.15rem;margin-bottom:2rem;}
 .game-tile{background:var(--card);border:1px solid var(--bd);border-radius:16px;overflow:hidden;cursor:pointer;transition:0.2s;}
 .game-tile:hover{transform:translateY(-4px);border-color:var(--cyan);}
-.tile-art{height:145px;display:flex;align-items:center;justify-content:center;}
-.tile-meta{padding:0.8rem 0.95rem;background:rgba(11,16,33,0.96);}
-.tile-title{font-weight:700;font-size:0.92rem;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tile-art{height:150px;display:flex;align-items:center;justify-content:center;}
+.tile-meta{padding:0.8rem 0.95rem;background:rgba(11,17,36,0.96);}
+.tile-title{font-weight:700;font-size:0.94rem;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .tile-stats{font-size:0.78rem;color:var(--mut);display:flex;gap:12px;}
 
-.split-panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.4rem;}
-.box-card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:1.3rem;}
-.color-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;}
-input[type="color"]{width:48px;height:34px;border:none;border-radius:8px;cursor:pointer;}
-.board-grid{display:grid;grid-template-columns:repeat(10,minmax(24px,32px));gap:4px;justify-content:center;padding:1.2rem;background:#050814;border-radius:16px;border:1px solid rgba(56,189,248,0.3);overflow-x:auto;}
-.grid-cell{aspect-ratio:1;background:#1e293b;border-radius:5px;cursor:pointer;}
+/* Chi tiết game giống ảnh 2 */
+.detail-hero{background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:1.8rem;display:grid;grid-template-columns:280px 1fr;gap:2rem;margin-bottom:1.8rem;}
+.detail-cover{height:260px;border-radius:18px;display:flex;align-items:center;justify-content:center;}
+.stat-boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:10px;margin:1.2rem 0;}
+.stat-cell{background:rgba(11,17,36,0.85);border:1px solid var(--bd);border-radius:12px;padding:0.75rem;text-align:center;}
+.stat-val{font-size:1.15rem;font-weight:800;margin-bottom:2px;}
+.stat-lbl{font-size:0.68rem;color:var(--mut);text-transform:uppercase;}
 
+/* Avatar 3D & Bảng màu giống ảnh 3 */
+.avatar-layout{display:grid;grid-template-columns:300px 1fr;gap:1.5rem;}
+.box-card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:1.35rem;}
+.swatch-row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px;}
+.swatch{width:30px;height:30px;border-radius:50%;cursor:pointer;border:2px solid rgba(255,255,255,0.2);transition:0.15s;}
+.swatch:hover{transform:scale(1.15);border-color:#fff;}
+.skin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:10px;margin-top:10px;}
+.skin-card{background:rgba(11,17,36,0.9);border:1px solid var(--bd);border-radius:14px;padding:0.8rem 0.5rem;text-align:center;cursor:pointer;transition:0.2s;}
+.skin-card:hover,.skin-card.equipped{border-color:var(--cyan);background:rgba(56,189,248,0.14);}
+
+/* Tạo game giống ảnh 4 */
+.template-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:1rem;margin-bottom:2rem;}
+.tpl-card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:1.6rem 1rem;text-align:center;cursor:pointer;transition:0.2s;}
+.tpl-card:hover{border-color:var(--cyan);transform:translateY(-4px);}
+.tpl-plus{font-size:1.8rem;color:var(--cyan);margin-bottom:8px;font-weight:700;}
+
+/* Admin & Bạn bè */
 .admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.4rem;}
 .list-item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(15,23,42,0.88);padding:0.75rem 0.9rem;border-radius:12px;border:1px solid var(--bd);margin-bottom:0.65rem;}
-.btn-sm-red{background:var(--red);color:#fff;border:none;padding:5px 10px;border-radius:8px;cursor:pointer;font-weight:700;font-size:0.76rem;flex-shrink:0;}
-.btn-sm-green{background:#22c55e;color:#052e16;border:none;padding:5px 10px;border-radius:8px;cursor:pointer;font-weight:700;font-size:0.76rem;flex-shrink:0;}
+.btn-sm-red{background:var(--red);color:#fff;border:none;padding:5px 10px;border-radius:8px;cursor:pointer;font-weight:700;font-size:0.76rem;}
+.btn-sm-green{background:var(--green);color:#052e16;border:none;padding:5px 10px;border-radius:8px;cursor:pointer;font-weight:700;font-size:0.76rem;}
 
-.friends-dock{position:fixed;bottom:12px;right:14px;z-index:40;width:255px;max-width:calc(100vw - 28px);background:rgba(15,23,42,0.97);border:1px solid rgba(56,189,248,0.4);border-radius:14px;overflow:hidden;box-shadow:0 8px 25px rgba(0,0,0,0.6);}
+.friends-dock{position:fixed;bottom:12px;right:14px;z-index:40;width:255px;background:rgba(15,23,42,0.97);border:1px solid rgba(56,189,248,0.4);border-radius:14px;overflow:hidden;box-shadow:0 8px 25px rgba(0,0,0,0.6);}
 .dock-head{padding:0.68rem 0.95rem;background:rgba(30,41,79,0.95);display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:700;font-size:0.86rem;}
 .dock-content{display:none;padding:0.8rem;}
 .dock-content.open{display:block;}
 
-.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.86);z-index:100;align-items:center;justify-content:center;padding:1rem;}
-.modal.open{display:flex;}
-.modal-inner{background:#0f172a;border:1px solid var(--cyan);border-radius:18px;width:100%;max-width:720px;padding:1.4rem;}
-.form-in{width:100%;padding:0.68rem;margin:6px 0 12px;background:#1e293b;border:1px solid #334155;border-radius:10px;color:#fff;}
+/* Màn hình chơi game 3D toàn màn hình giống ảnh 1 */
+#game3DOverlay{display:none;position:fixed;inset:0;z-index:120;background:#1e293b;}
+#game3DOverlay.active{display:block;}
+.g3d-top-left{position:absolute;top:14px;left:14px;z-index:10;display:flex;flex-direction:column;gap:8px;width:250px;}
+.g3d-chat{background:rgba(15,23,42,0.75);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.15);border-radius:12px;padding:8px;font-size:0.8rem;}
+.g3d-players{position:absolute;top:14px;right:14px;z-index:10;background:rgba(15,23,42,0.78);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.15);border-radius:12px;padding:10px 14px;min-width:170px;font-size:0.82rem;}
+.g3d-bottom-bar{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:10;background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.18);border-radius:999px;padding:7px 18px;font-size:0.8rem;white-space:nowrap;}
+.g3d-hp{position:absolute;bottom:14px;left:14px;z-index:10;background:rgba(15,23,42,0.85);padding:8px 14px;border-radius:12px;font-size:0.8rem;min-width:140px;}
+.g3d-fire-btn{position:absolute;bottom:18px;right:18px;z-index:10;width:54px;height:54px;border-radius:50%;background:rgba(15,23,42,0.9);border:2px solid #22c55e;color:#fff;font-size:1.4rem;cursor:pointer;}
 
-@media(max-width:760px){
-  .sidebar{width:64px;padding:1rem 0.35rem;}
-  .sidebar span.label{display:none;}
-  .menu-btn{justify-content:center;padding:0.7rem 0;}
-  .page-content{padding:1.2rem 1rem 5rem;}
-}
-</style>
-</head>
-<body>
-<canvas id="starfield"></canvas>
-
-<div class="app-shell">
-  <aside class="sidebar">
-    <div>
-      <div class="brand-logo">🧊 <span class="label">Star<span>Blox</span></span></div>
-      <nav class="menu-list">
-        <button class="menu-btn active" onclick="goPage('home',this)">🏠 <span class="label">Trang chủ</span></button>
-        <button class="menu-btn" onclick="goPage('explore',this)">🧭 <span class="label">Khám phá</span></button>
-        <button class="menu-btn" onclick="goPage('avatar',this)">👤 <span class="label">Avatar</span></button>
-        <button class="menu-btn" onclick="goPage('create',this)">🔨 <span class="label">Tạo game</span></button>
-        <button class="menu-btn" onclick="goPage('shop',this)">🛍️ <span class="label">Cửa hàng</span></button>
-        <button class="menu-btn" onclick="goPage('friends',this)">👥 <span class="label">Bạn bè</span></button>
-        <button class="menu-btn admin-link" onclick="goPage('admin',this)">🛡️ <span class="label">Quản lý Admin</span></button>
-      </nav>
-    </div>
-    <button class="blur-pill" id="blurBtn" onclick="toggleBlur()">🔘 <span class="label">Làm mờ nền: Tắt</span></button>
-  </aside>
-
-  <div class="main-area">
-    <header class="topbar">
-      <div class="search-box"><span>🔍</span><input type="text" placeholder="Tìm game..." oninput="renderAllGameGrids(this.value)"></div>
-      <div class="user-controls">
-        <div class="currency-badge">⭐ <span id="starBalance">500</span></div>
-        <div class="profile-pill">🟩 Stak</div>
-      </div>
-    </header>
-
-    <main class="page-content">
-      <section id="page-home" class="page-view active">
-        <div class="welcome-banner">
-          <div class="avatar-portrait"><canvas id="miniAvatarCanvas" width="86" height="90"></canvas></div>
-          <div class="welcome-info">
-            <h1>Xin chào, Stak!</h1>
-            <p>Bạn có <strong id="bannerStars" style="color:var(--gold);">500</strong> Stars. Chọn một game để chơi hoặc tự tạo thế giới của riêng mình.</p>
-            <div class="banner-actions">
-              <button class="btn-green" onclick="playGameByIndex(0)">Chơi ngay ▸</button>
-              <button class="btn-glass" onclick="goPage('avatar',document.querySelectorAll('.menu-btn')[2])">Tùy chỉnh avatar</button>
