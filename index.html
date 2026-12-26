@@ -89,9 +89,421 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;background:var(--bg);color
 <canvas id="snowCanvas"></canvas>
 <div id="rootMount"></div>
 <div id="game3DOverlay"></div>
-<script>
-(function() {
-  var ts = document.createElement('script');
-  ts.src = 'https://cdnjs.' + 'https://cloudflare.com';
-  document.head.appendChild(ts);
+
+
+
+var sColors = new Array('#fde68a','#fcd34d','#d97706','#92400e','#78350f','#bae6fd','#86efac','#ffffff');
+var cColors = new Array('#ef4444','#f97316','#facc15','#22c55e','#06b6d4','#3b82f6','#6366f1','#a855f7','#ec4899','#1e293b','#94a3b8','#ffffff');
+var pageAvatar = h('section', { id: 'page-avatar', className: 'page-view' }, new Array(
+h('div', { className: 'avatar-layout' }, new Array(
+h('div', { className: 'box-card', style: 'display:flex;flex-direction:column;align-items:center;justify-content:center' }, new Array(
+h('canvas', { id: 'bigChar', width: '220', height: '270' }),
+h('div', { style: 'margin-top:10px;font-size:0.85rem;color:var(--cyan);font-weight:700', id: 'equippedLabel' }, 'Đang mặc: Ông già Noel')
+)),
+h('div', { className: 'box-card' }, new Array(
+h('div', { style: 'font-size:0.78rem;font-weight:800;color:var(--mut)' }, 'MÀU DA'),
+h('div', { className: 'swatch-row' }, sColors.map(function(col) { return h('div', { className: 'swatch', style: 'background:' + col, onClick: function() { avatarCfg.skin = col; redrawAvatars(); } }); })),
+h('div', { style: 'font-size:0.78rem;font-weight:800;color:var(--mut)' }, 'ÁO'),
+h('div', { className: 'swatch-row' }, cColors.map(function(col) { return h('div', { className: 'swatch', style: 'background:' + col, onClick: function() { avatarCfg.shirt = col; redrawAvatars(); } }); })),
+h('div', { style: 'font-size:0.78rem;font-weight:800;color:var(--mut)' }, 'QUẦN'),
+h('div', { className: 'swatch-row' }, cColors.map(function(col) { return h('div', { className: 'swatch', style: 'background:' + col, onClick: function() { avatarCfg.pants = col; redrawAvatars(); } }); })),
+h('div', { style: 'font-size:0.78rem;font-weight:800;color:var(--mut);margin-top:8px' }, 'SKIN TOÀN THÂN'),
+h('div', { className: 'skin-grid', id: 'avatarSkinGrid' })
+))
+))
+));
+var templates = new Array(
+{ title: 'Baseplate', desc: 'Nền phẳng rộng, tự do xây dựng', mode: '3d_baseplate' },
+{ title: 'Obby', desc: 'Mẫu có dung nham, điểm hồi sinh, bệ nhảy', mode: '3d_obby' },
+{ title: 'Sân nhỏ', desc: 'Khu vực nhỏ để bắt đầu', mode: '3d_baseplate' },
+{ title: 'Đảo', desc: 'Đảo có cầu thang màu sắc', mode: '3d_stairs' },
+{ title: 'Nhập file game', desc: 'Tải file .json hoặc .html', mode: 'upload' }
+);
+var pageCreate = h('section', { id: 'page-create', className: 'page-view' }, new Array(
+h('h2', { style: 'margin-bottom:1rem' }, 'Bắt đầu một game mới'),
+h('div', { className: 'template-grid' }, templates.map(function(t) {
+return h('div', { className: 'tpl-card', onClick: function() { t.mode === 'upload' ? el('uploadModal').classList.add('open') : launch3DWorld(t.title, t.mode); } }, new Array(
+h('div', { style: 'font-size:1.8rem;color:var(--cyan);margin-bottom:8px;font-weight:700' }, t.mode === 'upload' ? '📤' : '+'),
+h('div', { style: 'font-weight:800;margin-bottom:4px' }, t.title),
+h('div', { style: 'font-size:0.76rem;color:var(--mut)' }, t.desc)
+));
+})),
+h('h3', { style: 'margin-bottom:0.8rem' }, 'Game của tôi'),
+h('div', { className: 'games-row', id: 'myCreatedGrid' })
+));
+var pageShop = h('section', { id: 'page-shop', className: 'page-view' }, new Array(
+h('div', { className: 'section-heading' }, new Array(h('span', null, '🛍️ Cửa hàng'), h('button', { className: 'btn-green', onClick: claimDaily }, '🎁 Nhận 60 Stars'))),
+h('div', { className: 'games-row', id: 'shopCatalogGrid' })
+));
+var pageFriends = h('section', { id: 'page-friends', className: 'page-view' }, new Array(
+h('h2', { style: 'margin-bottom:1rem' }, 'Bạn bè'),
+h('div', { className: 'box-card', style: 'margin-bottom:1.5rem' }, new Array(
+h('div', { style: 'display:flex;gap:10px;flex-wrap:wrap' }, new Array(
+h('input', { type: 'text', id: 'friendSearchInp', className: 'form-in', style: 'margin:0;flex:1;min-width:200px', placeholder: 'Nhập tên người chơi để kết bạn' }),
+h('button', { className: 'btn-blue', onClick: function() {
+var v = el('friendSearchInp').value.trim(); if (!v || friends.indexOf(v) !== -1) return;
+friends.push(v); renderFriends(); el('friendSearchInp').value = '';
+}}, 'Kết bạn')
+))
+)),
+h('div', { id: 'friendsListContainer' })
+));
+var pageAdmin = h('section', { id: 'page-admin', className: 'page-view' }, new Array(
+h('div', { className: 'section-heading' }, new Array(
+h('span', { style: 'color:var(--gold)' }, '🛡️ Bảng Điều Khiển Quản Lý Game & Người Chơi (Admin)'),
+h('button', { className: 'btn-blue', onClick: function() { userStars += 500; syncStars(); alert('👑 Đã cộng +500 Stars!'); } }, '+ Tự Tặng 500 Stars')
+)),
+h('div', { className: 'admin-grid' }, new Array(
+h('div', { className: 'box-card' }, new Array(h('h3', { style: 'margin-bottom:1rem' }, '🎮 Quản Lý Game Trên Web'), h('div', { id: 'adminGamesBox' }))),
+h('div', { className: 'box-card' }, new Array(h('h3', { style: 'margin-bottom:1rem' }, '👥 Quản Lý Tài Khoản Người Chơi'), h('div', { id: 'adminPlayersBox' })))
+))
+));
+var dockBody = h('div', { className: 'dock-content', id: 'dockBody' }, new Array(
+h('div', { id: 'dockChatFeed', style: 'height:120px;overflow-y:auto;font-size:0.78rem;background:#070c1b;padding:8px;border-radius:8px;margin-bottom:8px' }),
+h('form', { style: 'display:flex;gap:6px', onSubmit: function(e) {
+e.preventDefault(); var v = el('dockInp').value.trim(); if (!v) return;
+chatLogs.push('Stak: ' + v); renderFriends(); el('dockInp').value = '';
+}}, new Array(
+h('input', { type: 'text', id: 'dockInp', style: 'flex:1;padding:6px;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:0.8rem', placeholder: 'Nhắn tin...' }),
+h('button', { type: 'submit', className: 'btn-sm-green' }, 'Gửi')
+))
+));
+var friendsDock = h('div', { className: 'friends-dock' }, new Array(
+h('div', { className: 'dock-head', onClick: function() {
+dockBody.classList.toggle('open');
+el('dockArrow').innerText = dockBody.classList.contains('open') ? '▼' : '▲';
+}}, new Array(h('span', null, new Array('👥 Bạn bè (', h('span', { id: 'dockFCount' }, '2'), ')')), h('span', { id: 'dockArrow' }, '▲'))),
+dockBody
+));
+var uploadModal = h('div', { className: 'modal', id: 'uploadModal' }, new Array(
+h('div', { className: 'modal-inner' }, new Array(
+h('div', { style: 'display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem' }, new Array(
+h('h3', null, '🚀 Đăng Game Mới Lên StarBlox'),
+h('button', { className: 'btn-sm-red', onClick: function() { el('uploadModal').classList.remove('open'); } }, 'X')
+)),
+h('form', { onSubmit: function(e) {
+e.preventDefault();
+gameList.unshift({
+title: el('upGameTitle').value, author: '@Stak', likes: 1, visits: 1, maxP: 16, date: '26/12/2026',
+mode: el('upGameMap').value, bg: 'linear-gradient(135deg,#0284c7,#38bdf8)',
+pal: new Array('#38bdf8','#22c55e','#facc15'), thumb: makeIsland(new Array('#38bdf8','#22c55e','#facc15')),
+desc: 'Thế giới 3D mới được xuất bản bởi @Stak.'
+});
+renderAllGames(); el('uploadModal').classList.remove('open'); e.target.reset();
+}}, new Array(
+h('label', { style: 'font-size:0.8rem;color:var(--cyan)' }, 'Tên trò chơi'),
+h('input', { type: 'text', id: 'upGameTitle', className: 'form-in', required: 'true', placeholder: 'VD: Đấu Trường Tuyết 3D' }),
+h('label', { style: 'font-size:0.8rem;color:var(--cyan)' }, 'Chọn mẫu bản đồ 3D'),
+h('select', { id: 'upGameMap', className: 'form-in' }, new Array(
+h('option', { value: '3d_stairs' }, 'Cầu Thang Khối Xanh & Tuyết Rơi'),
+h('option', { value: '3d_obby' }, 'Obby Vượt Chướng Ngại Vật'),
+h('option', { value: '3d_baseplate' }, 'Sân Phẳng Baseplate')
+)),
+h('button', { type: 'submit', className: 'btn-green', style: 'width:100%' }, 'Xuất Bản Ngay')
+))
+))
+));
+el('rootMount').appendChild(h('div', { className: 'app-shell' }, new Array(
+sidebar,
+h('div', { className: 'main-area' }, new Array(
+topbar,
+h('main', { className: 'page-content' }, new Array(pageHome, pageExplore, pageDetail, pageAvatar, pageCreate, pageShop, pageFriends, pageAdmin))
+))
+)));
+el('rootMount').appendChild(friendsDock);
+el('rootMount').appendChild(uploadModal);
+function goPage(id, btn) {
+document.querySelectorAll('.page-view').forEach(function(p) { p.classList.remove('active'); });
+menuBtns.forEach(function(b) { b.classList.remove('active'); });
+el('page-' + id).classList.add('active');
+if (btn) btn.classList.add('active');
+}
+function buildGameCard(g, idx) {
+return h('div', { className: 'game-tile', onClick: function() { openGameDetail(idx); } }, new Array(
+h('div', { className: 'tile-art', style: 'background:' + g.bg }, new Array(h('img', { src: g.thumb, style: 'width:175px;height:130px;object-fit:contain' }))),
+h('div', { className: 'tile-meta' }, new Array(
+h('div', { className: 'tile-title' }, g.title),
+h('div', { className: 'tile-stats' }, new Array(h('span', null, '👍 ' + g.likes), h('span', null, '👤 ' + g.visits)))
+))
+));
+}
+function renderAllGames(filter) {
+filter = filter || '';
+new Array('homePopularGrid', 'exploreGrid', 'myCreatedGrid').forEach(function(id) { el(id).innerHTML = ''; });
+gameList.forEach(function(g, i) {
+if (g.title.toLowerCase().indexOf(filter.toLowerCase()) === -1) return;
+el('homePopularGrid').appendChild(buildGameCard(g, i));
+el('exploreGrid').appendChild(buildGameCard(g, i));
+el('myCreatedGrid').appendChild(buildGameCard(g, i));
+});
+renderAdmin();
+}
+function openGameDetail(idx) {
+var g = gameList.at(idx);
+pageDetail.innerHTML = '';
+pageDetail.appendChild(h('div', { className: 'detail-hero' }, new Array(
+h('div', { className: 'detail-cover', style: 'background:' + g.bg }, new Array(h('img', { src: g.thumb, style: 'width:220px;height:170px;object-fit:contain' }))),
+h('div', null, new Array(
+h('h1', { style: 'font-size:2rem;margin-bottom:4px' }, g.title),
+h('p', { style: 'color:var(--cyan);font-size:0.88rem;margin-bottom:1.2rem' }, 'Tạo bởi ' + g.author),
+h('button', { className: 'btn-green', style: 'padding:0.8rem 2rem;font-size:1rem;margin-bottom:1rem', onClick: function() { g.visits++; openGameDetail(idx); launch3DWorld(g.title, g.mode); } }, '🌐 Join server chung với bạn'),
+h('div', { style: 'display:flex;gap:10px;margin-bottom:1rem' }, new Array(
+h('button', { className: 'btn-glass', onClick: function() { g.likes++; openGameDetail(idx); } }, '👍 ' + g.likes),
+h('button', { className: 'btn-glass' }, '👎 0'),
+h('button', { className: 'btn-glass' }, '☆ Yêu thích · ' + g.likes)
+)),
+h('div', { className: 'stat-boxes' }, new Array(
+h('div', { className: 'stat-cell' }, new Array(h('div', { style: 'font-size:1.15rem;font-weight:800' }, '1'), h('div', { style: 'font-size:0.68rem;color:var(--mut)' }, 'ĐANG CHƠI'))),
+h('div', { className: 'stat-cell' }, new Array(h('div', { style: 'font-size:1.15rem;font-weight:800' }, String(g.likes)), h('div', { style: 'font-size:0.68rem;color:var(--mut)' }, 'YÊU THÍCH'))),
+h('div', { className: 'stat-cell' }, new Array(h('div', { style: 'font-size:1.15rem;font-weight:800' }, String(g.visits)), h('div', { style: 'font-size:0.68rem;color:var(--mut)' }, 'LƯỢT TRUY CẬP'))),
+h('div', { className: 'stat-cell' }, new Array(h('div', { style: 'font-size:1.15rem;font-weight:800' }, g.date), h('div', { style: 'font-size:0.68rem;color:var(--mut)' }, 'NGÀY TẠO'))),
+h('div', { className: 'stat-cell' }, new Array(h('div', { style: 'font-size:1.15rem;font-weight:800' }, String(g.maxP)), h('div', { style: 'font-size:0.68rem;color:var(--mut)' }, 'TỐI ĐA')))
+)),
+h('p', { style: 'color:var(--mut);font-size:0.88rem' }, g.desc)
+))
+)));
+pageDetail.appendChild(h('div', { className: 'section-heading' }, new Array(
+h('span', null, 'Máy chủ'),
+h('button', { className: 'btn-glass', onClick: function() { launch3DWorld(g.title, g.mode); } }, 'Tạo máy chủ mới')
+)));
+pageDetail.appendChild(h('div', { className: 'box-card', style: 'text-align:center;color:var(--mut)' }, 'Bấm "Join server chung với bạn" ở trên để vào thế giới 3D ngay!'));
+goPage('detail', null);
+}
+function drawPreviewChar(cid, sc) {
+var c = el(cid), ctx = c.getContext('2d');
+ctx.clearRect(0, 0, c.width, c.height);
+var cx = c.width / 2, top = 22 * sc;
+if (avatarCfg.hat === 'santa') {
+ctx.fillStyle = '#dc2626';
+ctx.beginPath(); ctx.moveTo(cx - 14 * sc, top); ctx.lineTo(cx + 14 * sc, top); ctx.lineTo(cx, top - 16 * sc); ctx.fill();
+ctx.fillStyle = '#ffffff'; ctx.fillRect(cx - 15 * sc, top - 3 * sc, 30 * sc, 5 * sc);
+}
+ctx.fillStyle = avatarCfg.skin; ctx.fillRect(cx - 14 * sc, top, 28 * sc, 26 * sc);
+ctx.fillStyle = '#0f172a'; ctx.fillRect(cx - 7 * sc, top + 8 * sc, 3 * sc, 4 * sc); ctx.fillRect(cx + 4 * sc, top + 8 * sc, 3 * sc, 4 * sc);
+ctx.beginPath(); ctx.arc(cx, top + 16 * sc, 5 * sc, 0, Math.PI); ctx.stroke();
+ctx.fillStyle = avatarCfg.shirt; ctx.fillRect(cx - 18 * sc, top + 28 * sc, 36 * sc, 36 * sc);
+ctx.fillStyle = avatarCfg.skin; ctx.fillRect(cx - 28 * sc, top + 28 * sc, 9 * sc, 34 * sc); ctx.fillRect(cx + 19 * sc, top + 28 * sc, 9 * sc, 34 * sc);
+ctx.fillStyle = avatarCfg.pants; ctx.fillRect(cx - 17 * sc, top + 66 * sc, 16 * sc, 34 * sc); ctx.fillRect(cx + 1 * sc, top + 66 * sc, 16 * sc, 34 * sc);
+}
+function redrawAvatars() {
+drawPreviewChar('miniChar', 0.75);
+drawPreviewChar('bigChar', 1.9);
+el('avatarSkinGrid').innerHTML = '';
+el('shopCatalogGrid').innerHTML = '';
+shopCatalog.forEach(function(s) {
+el('avatarSkinGrid').appendChild(h('div', {
+className: 'skin-card' + (avatarCfg.eq === s.name ? ' equipped' : ''),
+onClick: function() {
+if (!s.owned) return alert('Hãy sang mục Cửa hàng để mở khóa skin "' + s.name + '"!');
+avatarCfg.skin = s.skin; avatarCfg.shirt = s.shirt; avatarCfg.pants = s.pants; avatarCfg.eq = s.name;
+el('equippedLabel').innerText = 'Đang mặc: ' + s.name; redrawAvatars();
+}
+}, new Array(
+h('div', { style: 'font-size:2.2rem;margin-bottom:4px' }, s.icon),
+h('div', { style: 'font-size:0.8rem;font-weight:700' }, s.name),
+h('div', { style: 'font-size:0.7rem;color:' + (s.owned ? '#4ade80' : 'var(--cyan)') }, s.owned ? 'Đã sở hữu' : s.price + ' Stars')
+)));
+el('shopCatalogGrid').appendChild(h('div', { className: 'game-tile', onClick: function() {
+if (s.owned) {
+avatarCfg.skin = s.skin; avatarCfg.shirt = s.shirt; avatarCfg.pants = s.pants; avatarCfg.eq = s.name;
+redrawAvatars(); return alert('✅ Đã mặc skin "' + s.name + '"!');
+}
+if (userStars < s.price) return alert('Bạn không đủ Stars!');
+userStars -= s.price; s.owned = true;
+avatarCfg.skin = s.skin; avatarCfg.shirt = s.shirt; avatarCfg.pants = s.pants; avatarCfg.eq = s.name;
+syncStars(); redrawAvatars(); alert('🎉 Đã mua thành công "' + s.name + '"!');
+}}, new Array(
+h('div', { className: 'tile-art', style: 'background:linear-gradient(135deg,#1e293b,#0f172a);font-size:3.8rem' }, s.icon),
+h('div', { className: 'tile-meta', style: 'text-align:center' }, new Array(
+h('div', { className: 'tile-title' }, s.name),
+h('div', { style: 'background:' + (s.owned ? '#22c55e' : '#3b82f6') + ';color:#fff;padding:4px 10px;border-radius:999px;font-size:0.78rem;font-weight:700;margin-top:6px' }, s.owned ? 'Đang sở hữu (Mặc)' : s.price + ' Stars')
+))
+)));
+});
+}
+function renderFriends() {
+el('dockFCount').innerText = friends.length;
+el('friendsListContainer').innerHTML = '';
+friends.forEach(function(f) {
+el('friendsListContainer').appendChild(h('div', { className: 'list-item' }, new Array(
+h('span', null, new Array('🟢 ', h('strong', null, f), ' (Đang trực tuyến)')),
+h('button', { className: 'btn-sm-green', onClick: function() { launch3DWorld('RIVALS FPS', '3d_stairs'); } }, 'Tham gia cùng')
+)));
+});
+var fd = el('dockChatFeed'); fd.innerHTML = '';
+chatLogs.forEach(function(m) { fd.appendChild(h('div', { style: 'margin-bottom:4px' }, m)); });
+fd.scrollTop = fd.scrollHeight;
+}
+function renderAdmin() {
+el('adminGamesBox').innerHTML = '';
+gameList.forEach(function(g, idx) {
+el('adminGamesBox').appendChild(h('div', { className: 'litem' }, new Array(
+h('span', null, new Array(h('strong', null, g.title), ' (' + g.visits + ' lượt chơi)')),
+h('button', { className: 'btn-sm-red', onClick: function() { gameList.splice(idx, 1); renderAllGames(); } }, 'Xóa game')
+)));
+});
+el('adminPlayersBox').innerHTML = '';
+playersDB.forEach(function(p) {
+el('adminPlayersBox').appendChild(h('div', { className: 'litem' }, new Array(
+h('div', null, new Array(h('strong', null, p.name), h('div', { style: 'font-size:0.75rem;color:' + (p.banned ? '#f43f5e' : '#4ade80') }, p.banned ? '⛔ Đang khóa' : '✅ Bình thường'))),
+p.role !== 'admin'
+? h('button', { className: p.banned ? 'btn-sm-green' : 'btn-sm-red', onClick: function() { p.banned = !p.banned; renderAdmin(); } }, p.banned ? 'Mở khóa' : 'Khóa')
+: h('span', { style: 'color:var(--gold);font-size:0.8rem' }, '👑 Admin')
+)));
+});
+}
+var active3DAnim = null;
+function launch3DWorld(title, mode) {
+var ov = el('game3DOverlay');
+ov.innerHTML = '';
+ov.classList.add('active');
+var score = 0;
+var gFeed = h('div', { style: 'height:75px;overflow-y:auto;margin:6px 0;color:#e2e8f0' }, new Array(h('div', null, 'Chào mừng đến ' + title + '! ❄️')));
+ov.appendChild(h('div', { className: 'g3d-top-left' }, new Array(
+h('div', { style: 'display:flex;gap:8px' }, new Array(
+h('button', { className: 'btn-sm-red', style: 'padding:8px 14px;font-size:0.85rem', onClick: function() { if (active3DAnim) cancelAnimationFrame(active3DAnim); ov.classList.remove('active'); ov.innerHTML = ''; } }, '✕ Rời Game'),
+h('button', { className: 'btn-glass', style: 'padding:6px 12px;font-size:0.8rem' }, '💬 Chat')
+)),
+h('div', { className: 'g3d-chat' }, new Array(
+gFeed,
+h('form', { style: 'display:flex;gap:4px', onSubmit: function(e) {
+e.preventDefault(); var inp = el('g3dChatInp'); if (!inp.value.trim()) return;
+gFeed.appendChild(h('div', null, 'Stak: ' + inp.value)); gFeed.scrollTop = gFeed.scrollHeight; inp.value = '';
+}}, new Array(h('input', { type: 'text', id: 'g3dChatInp', style: 'flex:1;background:rgba(0,0,0,0.4);border:1px solid #475569;border-radius:6px;padding:4px 8px;color:#fff;font-size:0.78rem', placeholder: 'Nhấn / để chat' })))
+))
+)));
+ov.appendChild(h('div', { className: 'g3d-players' }, new Array(
+h('div', { style: 'font-size:0.72rem;color:var(--mut);font-weight:700;margin-bottom:6px' }, 'NGƯỜI CHƠI (1)'),
+h('div', { style: 'display:flex;justify-content:space-between;align-items:center' }, new Array(h('span', null, '🎅 Stak'), h('strong', { id: 'g3dScore', style: 'color:var(--gold)' }, '0 Điểm')))
+)));
+ov.appendChild(h('div', { className: 'g3d-hp' }, new Array(
+h('div', { style: 'font-weight:700;margin-bottom:4px' }, 'Súng lục'),
+h('div', { style: 'background:#1e293b;height:12px;border-radius:999px;overflow:hidden' }, new Array(h('div', { style: 'width:100%;height:100%;background:linear-gradient(90deg,#22c55e,#4ade80);text-align:center;font-size:9px;color:#052e16;font-weight:900' }, '100')))
+)));
+ov.appendChild(h('div', { className: 'g3d-bottom-bar' }, 'WASD: di chuyển · Space: nhảy · Kéo chuột phải: xoay · Click trái: bắn súng lục'));
+var mount3D = h('div', { style: 'width:100%;height:100%' });
+ov.insertBefore(mount3D, ov.firstChild);
+if (!window.THREE) {
+mount3D.appendChild(h('div', { style: 'padding:120px 20px;text-align:center;font-size:1.2
+rem' }, 'Đang nạp thế giới 3D, hãy bấm Rời Game rồi vào lại sau 2 giây...'));
+return;
+}
+var scene = new THREE.Scene();
+scene.background = new THREE.Color(0x64748b);
+scene.fog = new THREE.FogExp2(0x64748b, 0.012);
+var cam = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 500);
+var ren = new THREE.WebGLRenderer({ antialias: true });
+ren.setSize(window.innerWidth, window.innerHeight);
+mount3D.appendChild(ren.domElement);
+scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+var sun = new THREE.DirectionalLight(0xffffff, 0.9);
+sun.position.set(25, 45, 20);
+scene.add(sun);
+var tc = document.createElement('canvas'); tc.width = 64; tc.height = 64;
+var tx = tc.getContext('2d');
+tx.fillStyle = '#64748b'; tx.fillRect(0, 0, 64, 64);
+tx.strokeStyle = '#475569'; tx.lineWidth = 2; tx.strokeRect(0, 0, 64, 64);
+tx.beginPath(); tx.arc(32, 32, 16, 0, Math.PI * 2); tx.strokeStyle = '#94a3b8'; tx.stroke();
+var stex = new THREE.CanvasTexture(tc);
+stex.wrapS = stex.wrapT = THREE.RepeatWrapping; stex.repeat.set(40, 40);
+var bp = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ map: stex }));
+bp.rotation.x = -Math.PI / 2;
+scene.add(bp);
+var bmat = new THREE.MeshStandardMaterial({ color: 0x0284c7 });
+var lmat = new THREE.MeshStandardMaterial({ color: 0xef4444 });
+if (mode === '3d_stairs') {
+for (var s = 1; s <= 6; s++) {
+for (var hi = 0; hi < s; hi++) {
+for (var zi = -1; zi <= 1; zi++) {
+var bx = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), bmat);
+bx.position.set(14 - s * 2.2, 1 + hi * 2, zi * 2 - 4);
+scene.add(bx);
+}
+}
+}
+} else if (mode === '3d_obby') {
+for (var k = 1; k <= 8; k++) {
+var pd = new THREE.Mesh(new THREE.BoxGeometry(3, 0.8, 3), k % 3 === 0 ? lmat : bmat);
+pd.position.set(0, k * 0.9, -k * 4.5);
+scene.add(pd);
+}
+}
+var sGeo = new THREE.BufferGeometry();
+var sPos = new Float32Array(900 * 3);
+for (var p = 0; p < sPos.length; p += 3) {
+sPos[p] = (Math.random() - 0.5) * 70;
+sPos[p + 1] = Math.random() * 35;
+sPos[p + 2] = (Math.random() - 0.5) * 70;
+}
+sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
+scene.add(new THREE.Points(sGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.25 })));
+var cg = new THREE.Group();
+var torso = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.6, 0.7), new THREE.MeshStandardMaterial({ color: avatarCfg.shirt }));
+torso.position.y = 2.0;
+var head = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.0, 1.0), new THREE.MeshStandardMaterial({ color: avatarCfg.skin }));
+head.position.y = 3.35;
+var hatC = new THREE.Mesh(new THREE.ConeGeometry(0.65, 1.1, 8), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
+hatC.position.y = 4.3;
+var hatR = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.22, 8), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+hatR.position.y = 3.88;
+var legM = new THREE.MeshStandardMaterial({ color: avatarCfg.pants });
+var legL = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.2, 0.65), legM); legL.position.set(-0.36, 0.6, 0);
+var legR = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.2, 0.65), legM); legR.position.set(0.36, 0.6, 0);
+var armM = new THREE.MeshStandardMaterial({ color: avatarCfg.skin });
+var armL = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.5, 0.55), armM); armL.position.set(-1.0, 2.0, 0);
+var armR = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.5, 0.55), armM); armR.position.set(1.0, 2.0, 0);
+var gun = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.35, 0.8), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+gun.position.set(1.0, 1.3, 0.45);
+cg.add(torso, head, hatC, hatR, legL, legR, armL, armR, gun);
+cg.position.set(0, 0, 8);
+scene.add(cg);
+var bullets = new Array();
+function shoot() {
+var b = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), new THREE.MeshBasicMaterial({ color: 0x00f5d4 }));
+b.position.set(cg.position.x, cg.position.y + 2.2, cg.position.z);
+var d = new THREE.Vector3(Math.sin(cg.rotation.y), 0, Math.cos(cg.rotation.y));
+b.userData = { vel: d.multiplyScalar(0.9) };
+scene.add(b); bullets.push(b);
+score += 10; el('g3dScore').innerText = score + ' Điểm';
+}
+ov.appendChild(h('button', { className: 'g3d-fire-btn', onClick: shoot }, '🔫'));
+ren.domElement.addEventListener('pointerdown', function(e) { if (e.button === 0) shoot(); });
+var yaw = 0, rot = false, lx = 0, vy = 0, keys = {};
+ren.domElement.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+ren.domElement.addEventListener('mousedown', function(e) { if (e.button === 2) { rot = true; lx = e.clientX; } });
+window.addEventListener('mouseup', function() { rot = false; });
+window.addEventListener('mousemove', function(e) { if (rot) { yaw -= (e.clientX - lx) * 0.008; lx = e.clientX; } });
+window.addEventListener('keydown', function(e) { if (document.activeElement.tagName !== 'INPUT') keys[e.code] = true; });
+window.addEventListener('keyup', function(e) { keys[e.code] = false; });
+var clk = new THREE.Clock();
+function loop() {
+active3DAnim = requestAnimationFrame(loop);
+var t = clk.getElapsedTime();
+var pa = sGeo.attributes.position.array;
+for (var n = 1; n < pa.length; n += 3) { pa[n] -= 0.12; if (pa[n] < 0) pa[n] = 35; }
+sGeo.attributes.position.needsUpdate = true;
+var mv = false, spd = 0.22;
+if (keys['KeyW'] || keys['ArrowUp']) { cg.position.z -= spd; cg.rotation.y = Math.PI; mv = true; }
+if (keys['KeyS'] || keys['ArrowDown']) { cg.position.z += spd; cg.rotation.y = 0; mv = true; }
+if (keys['KeyA'] || keys['ArrowLeft']) { cg.position.x -= spd; cg.rotation.y = -Math.PI / 2; mv = true; }
+if (keys['KeyD'] || keys['ArrowRight']) { cg.position.x += spd; cg.rotation.y = Math.PI / 2; mv = true; }
+if (keys['Space'] && cg.position.y <= 0.05) vy = 0.35;
+cg.position.y += vy; vy -= 0.016;
+if (cg.position.y < 0) { cg.position.y = 0; vy = 0; }
+legL.rotation.x = mv ? Math.sin(t * 12) * 0.65 : 0;
+legR.rotation.x = mv ? -Math.sin(t * 12) * 0.65 : 0;
+for (var bi = bullets.length - 1; bi >= 0; bi--) {
+bullets.at(bi).position.add(bullets.at(bi).userData.vel);
+if (bullets.at(bi).position.length() > 80) { scene.remove(bullets.at(bi)); bullets.splice(bi, 1); }
+}
+cam.position.set(cg.position.x + Math.sin(yaw) * 12, cg.position.y + 7.5, cg.position.z + Math.cos(yaw) * 12);
+cam.lookAt(cg.position.x, cg.position.y + 2.5, cg.position.z);
+ren.render(scene, cam);
+}
+loop();
+}
+renderAllGames();
+redrawAvatars();
+renderFriends();
+})();
 
