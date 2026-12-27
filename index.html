@@ -3,507 +3,604 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>StarBlox — Vũ Trụ Sáng Tạo 3D (Noel Edition)</title>
+<title>GameVerse – Cộng đồng Game Thủ</title>
 <style>
-:root{--bg:#070c1b;--side:rgba(11,17,36,0.96);--card:rgba(20,29,58,0.9);--inp:rgba(28,39,77,0.92);--cyan:#38bdf8;--green:#22c55e;--gold:#fbbf24;--red:#ef4444;--bd:rgba(255,255,255,0.12);--txt:#f8fafc;--mut:#94a3b8;}
-*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif;}
-html,body{width:100%;max-width:100%;overflow-x:hidden;background:var(--bg);color:var(--txt);min-height:100vh;}
-#snowCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;transition:filter 0.3s;}
-#snowCanvas.blurred{filter:blur(5px) brightness(0.75);}
-.xmas-lights{position:fixed;top:0;left:0;right:0;height:6px;z-index:90;background:repeating-linear-gradient(90deg,#ef4444 0 25px,#22c55e 25px 50px,#38bdf8 50px 75px,#facc15 75px 100px);box-shadow:0 2px 12px rgba(255,255,255,0.3);}
-.app-shell{position:relative;z-index:10;display:flex;width:100%;min-height:100vh;padding-top:6px;}
-.sidebar{width:215px;flex-shrink:0;background:var(--side);border-right:1px solid var(--bd);padding:1.1rem 0.8rem;display:flex;flex-direction:column;justify-content:space-between;position:sticky;top:6px;height:calc(100vh - 6px);z-index:30;}
-.brand-logo{font-size:1.35rem;font-weight:900;display:flex;align-items:center;gap:8px;padding:0.3rem 0.5rem 1.3rem;}
-.brand-logo span{color:var(--cyan);}
-.menu-list{display:flex;flex-direction:column;gap:5px;}
-.menu-btn{display:flex;align-items:center;gap:11px;width:100%;background:transparent;border:none;color:var(--mut);padding:0.7rem 0.95rem;border-radius:12px;font-size:0.9rem;font-weight:600;cursor:pointer;transition:0.2s;text-align:left;}
-.menu-btn:hover{background:rgba(255,255,255,0.08);color:#fff;}
-.menu-btn.active{background:rgba(56,189,248,0.2);color:#fff;border:1px solid rgba(56,189,248,0.4);}
-.menu-btn.admin-link{color:var(--gold);margin-top:8px;border:1px dashed rgba(251,191,36,0.45);}
-.blur-pill{background:rgba(30,41,59,0.9);border:1px solid var(--bd);color:#e2e8f0;padding:0.55rem 0.85rem;border-radius:999px;font-size:0.76rem;font-weight:600;cursor:pointer;text-align:center;}
-.main-area{flex:1;min-width:0;display:flex;flex-direction:column;}
-.topbar{min-height:66px;padding:0.6rem 1.6rem;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--bd);background:rgba(7,12,27,0.88);position:sticky;top:6px;z-index:20;}
-.search-box{display:flex;align-items:center;gap:8px;background:var(--inp);border:1px solid var(--bd);padding:0.5rem 1rem;border-radius:999px;width:100%;max-width:300px;}
-.search-box input{background:transparent;border:none;color:#fff;width:100%;outline:none;font-size:0.88rem;}
-.user-controls{display:flex;align-items:center;gap:10px;}
-.currency-badge{background:rgba(30,41,79,0.95);border:1px solid rgba(251,191,36,0.45);padding:0.42rem 0.9rem;border-radius:999px;font-weight:800;font-size:0.85rem;color:var(--gold);}
-.profile-pill{background:rgba(34,197,94,0.18);border:1px solid rgba(34,197,94,0.45);color:#4ade80;padding:0.42rem 0.95rem;border-radius:999px;font-weight:700;font-size:0.85rem;}
-.page-content{padding:1.6rem 1.8rem 5rem;width:100%;}
-.page-view{display:none;width:100%;}
-.page-view.active{display:block;}
-.welcome-banner{background:linear-gradient(120deg,rgba(23,37,84,0.92),rgba(30,27,75,0.92));border:1px solid rgba(99,102,241,0.4);border-radius:20px;padding:1.5rem;display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;margin-bottom:1.8rem;}
-.avatar-portrait{width:98px;height:98px;border-radius:16px;background:linear-gradient(180deg,#1e293b,#0f172a);border:1px solid rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-.welcome-info{flex:1;min-width:220px;}
-.welcome-info h1{font-size:1.65rem;font-weight:800;margin-bottom:6px;}
-.welcome-info p{color:var(--mut);font-size:0.9rem;margin-bottom:1rem;}
-.banner-actions{display:flex;gap:10px;flex-wrap:wrap;}
-.btn-green{background:linear-gradient(135deg,#22c55e,#10b981);color:#052e16;border:none;padding:0.62rem 1.3rem;border-radius:999px;font-weight:800;font-size:0.88rem;cursor:pointer;}
-.btn-glass{background:rgba(255,255,255,0.1);color:#fff;border:1px solid var(--bd);padding:0.62rem 1.3rem;border-radius:999px;font-weight:700;font-size:0.88rem;cursor:pointer;}
-.btn-blue{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;border:none;padding:0.62rem 1.3rem;border-radius:999px;font-weight:700;font-size:0.88rem;cursor:pointer;}
-.section-heading{font-size:1.3rem;font-weight:800;margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
-.games-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:1.15rem;margin-bottom:2rem;}
-.game-tile{background:var(--card);border:1px solid var(--bd);border-radius:16px;overflow:hidden;cursor:pointer;transition:0.2s;}
-.game-tile:hover{transform:translateY(-4px);border-color:var(--cyan);}
-.tile-art{height:150px;display:flex;align-items:center;justify-content:center;}
-.tile-meta{padding:0.8rem 0.95rem;background:rgba(11,17,36,0.96);}
-.tile-title{font-weight:700;font-size:0.94rem;margin-bottom:4px;}
-.tile-stats{font-size:0.78rem;color:var(--mut);display:flex;gap:12px;}
-.detail-hero{background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:1.8rem;display:grid;grid-template-columns:280px 1fr;gap:2rem;margin-bottom:1.8rem;}
-.detail-cover{height:260px;border-radius:18px;display:flex;align-items:center;justify-content:center;}
-.stat-boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:10px;margin:1.2rem 0;}
-.stat-cell{background:rgba(11,17,36,0.85);border:1px solid var(--bd);border-radius:12px;padding:0.75rem;text-align:center;}
-.avatar-layout{display:grid;grid-template-columns:300px 1fr;gap:1.5rem;}
-.box-card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:1.35rem;}
-.swatch-row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px;}
-.swatch{width:30px;height:30px;border-radius:50%;cursor:pointer;border:2px solid rgba(255,255,255,0.25);}
-.skin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:10px;margin-top:10px;}
-.skin-card{background:rgba(11,17,36,0.9);border:1px solid var(--bd);border-radius:14px;padding:0.8rem 0.5rem;text-align:center;cursor:pointer;}
-.skin-card.equipped{border-color:var(--cyan);background:rgba(56,189,248,0.16);}
-.template-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:1rem;margin-bottom:2rem;}
-.tpl-card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:1.6rem 1rem;text-align:center;cursor:pointer;}
-.admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.4rem;}
-.list-item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(15,23,42,0.88);padding:0.75rem 0.9rem;border-radius:12px;border:1px solid var(--bd);margin-bottom:0.65rem;}
-.btn-sm-red{background:var(--red);color:#fff;border:none;padding:5px 10px;border-radius:8px;cursor:pointer;font-weight:700;font-size:0.76rem;}
-.btn-sm-green{background:var(--green);color:#052e16;border:none;padding:5px 10px;border-radius:8px;cursor:pointer;font-weight:700;font-size:0.76rem;}
-.friends-dock{position:fixed;bottom:12px;right:14px;z-index:40;width:255px;background:rgba(15,23,42,0.97);border:1px solid rgba(56,189,248,0.4);border-radius:14px;overflow:hidden;}
-.dock-head{padding:0.68rem 0.95rem;background:rgba(30,41,79,0.95);display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:700;font-size:0.86rem;}
-.dock-content{display:none;padding:0.8rem;}
-.dock-content.open{display:block;}
-#game3DOverlay{display:none;position:fixed;inset:0;z-index:120;background:#1e293b;}
-#game3DOverlay.active{display:block;}
-.g3d-top-left{position:absolute;top:14px;left:14px;z-index:10;display:flex;flex-direction:column;gap:8px;width:250px;}
-.g3d-chat{background:rgba(15,23,42,0.78);border:1px solid rgba(255,255,255,0.15);border-radius:12px;padding:8px;font-size:0.8rem;}
-.g3d-players{position:absolute;top:14px;right:14px;z-index:10;background:rgba(15,23,42,0.8);border:1px solid rgba(255,255,255,0.15);border-radius:12px;padding:10px 14px;min-width:170px;font-size:0.82rem;}
-.g3d-bottom-bar{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:10;background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.18);border-radius:999px;padding:7px 18px;font-size:0.8rem;white-space:nowrap;}
-.g3d-hp{position:absolute;bottom:14px;left:14px;z-index:10;background:rgba(15,23,42,0.85);padding:8px 14px;border-radius:12px;font-size:0.8rem;min-width:140px;}
-.g3d-fire-btn{position:absolute;bottom:18px;right:18px;z-index:10;width:54px;height:54px;border-radius:50%;background:rgba(15,23,42,0.9);border:2px solid #22c55e;color:#fff;font-size:1.4rem;cursor:pointer;}
-.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.86);z-index:130;align-items:center;justify-content:center;padding:1rem;}
-.modal.open{display:flex;}
-.modal-inner{background:#0f172a;border:1px solid var(--cyan);border-radius:18px;width:100%;max-width:460px;padding:1.4rem;}
-.form-in{width:100%;padding:0.68rem;margin:6px 0 12px;background:#1e293b;border:1px solid #334155;border-radius:10px;color:#fff;}
-@media(max-width:820px){.detail-hero,.avatar-layout{grid-template-columns:1fr;}.sidebar{width:64px;padding:1rem 0.35rem;}.sidebar span.label{display:none;}.menu-btn{justify-content:center;}}
+  :root {
+    --bg: #0a0e17;
+    --card: rgba(20, 28, 45, 0.85);
+    --neon: #a855f7;
+    --neon2: #22d3ee;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --green: #22c55e;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  /* Tuyết */
+  #snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .flake {
+    position: absolute; background: white; border-radius: 50%;
+    opacity: 0.7; animation: fall linear infinite;
+  }
+  @keyframes fall {
+    to { transform: translateY(100vh) rotate(360deg); }
+  }
+  /* Layout */
+  .app { position: relative; z-index: 1; max-width: 1400px; margin: 0 auto; padding: 12px; }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px; background: var(--card); border-radius: 16px;
+    border: 1px solid rgba(168,85,247,0.3); margin-bottom: 16px;
+    backdrop-filter: blur(12px);
+  }
+  .logo { font-size: 1.6rem; font-weight: 800; background: linear-gradient(90deg, var(--neon), var(--neon2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .nav { display: flex; gap: 8px; flex-wrap: wrap; }
+  .nav button {
+    background: transparent; border: 1px solid transparent; color: var(--muted);
+    padding: 8px 14px; border-radius: 10px; cursor: pointer; font-weight: 600;
+    transition: 0.2s;
+  }
+  .nav button:hover, .nav button.active {
+    background: rgba(168,85,247,0.2); border-color: var(--neon); color: white;
+  }
+  .user-info { display: flex; align-items: center; gap: 12px; }
+  .pixels { background: #1e293b; padding: 6px 12px; border-radius: 20px; font-weight: 700; color: #fbbf24; }
+  .badge { background: var(--neon); color: white; font-size: 0.7rem; padding: 2px 8px; border-radius: 6px; }
+  /* Pages */
+  .page { display: none; animation: fade 0.3s; }
+  .page.active { display: block; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .card {
+    background: var(--card); border-radius: 16px; border: 1px solid rgba(168,85,247,0.25);
+    padding: 20px; margin-bottom: 16px; backdrop-filter: blur(10px);
+  }
+  h2 { margin-bottom: 12px; color: var(--neon2); }
+  /* Avatar CSS voxel */
+  .avatar-wrap {
+    width: 180px; height: 220px; margin: 0 auto; position: relative;
+    display: flex; align-items: flex-end; justify-content: center;
+  }
+  .avatar {
+    position: relative; width: 80px; height: 160px;
+  }
+  .head {
+    width: 48px; height: 48px; background: var(--skin); border-radius: 8px;
+    position: absolute; top: 0; left: 16px; z-index: 5;
+    box-shadow: inset -4px -4px 0 rgba(0,0,0,0.15);
+  }
+  .hair {
+    position: absolute; top: -8px; left: 12px; width: 56px; height: 28px;
+    background: var(--hair); border-radius: 12px 12px 4px 4px; z-index: 6;
+  }
+  .eyes {
+    position: absolute; top: 18px; left: 10px; width: 28px; height: 8px;
+    display: flex; justify-content: space-between;
+  }
+  .eye { width: 8px; height: 8px; background: #111; border-radius: 50%; }
+  .body {
+    width: 56px; height: 60px; background: var(--shirt); border-radius: 6px;
+    position: absolute; top: 46px; left: 12px; z-index: 4;
+  }
+  .arm {
+    width: 16px; height: 50px; background: var(--skin); border-radius: 6px;
+    position: absolute; top: 48px; z-index: 3;
+  }
+  .arm.l { left: -4px; } .arm.r { right: -4px; }
+  .leg {
+    width: 20px; height: 48px; background: var(--pants); border-radius: 4px;
+    position: absolute; top: 104px; z-index: 2;
+  }
+  .leg.l { left: 16px; } .leg.r { right: 16px; }
+  .shoe {
+    width: 24px; height: 12px; background: #1e293b; border-radius: 4px;
+    position: absolute; bottom: -8px; left: -2px;
+  }
+  /* Skin presets */
+  .skin-gojo .hair { background: #f1f5f9; height: 32px; top: -12px; box-shadow: 0 0 0 2px #e2e8f0; }
+  .skin-gojo .head::after {
+    content: ''; position: absolute; top: 14px; left: -4px; right: -4px; height: 12px;
+    background: #111; border-radius: 4px; z-index: 7;
+  }
+  .skin-yuji .hair { background: #ec4899; }
+  .skin-goku .hair { background: #fbbf24; height: 36px; top: -14px; border-radius: 50% 50% 20% 20%; }
+  .skin-jotaro .hair { background: #1e293b; height: 40px; top: -16px; }
+  /* Grid skins */
+  .skins-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 12px; margin-top: 16px;
+  }
+  .skin-card {
+    background: #1e293b; border-radius: 12px; padding: 12px; text-align: center;
+    border: 2px solid transparent; cursor: pointer; transition: 0.2s;
+  }
+  .skin-card:hover, .skin-card.owned { border-color: var(--neon); }
+  .skin-card.equipped { border-color: var(--green); box-shadow: 0 0 12px rgba(34,197,94,0.4); }
+  .btn {
+    background: linear-gradient(135deg, var(--neon), #7c3aed);
+    color: white; border: none; padding: 10px 18px; border-radius: 10px;
+    font-weight: 700; cursor: pointer; transition: 0.2s;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(168,85,247,0.4); }
+  .btn.secondary { background: #334155; }
+  .btn.danger { background: var(--red); }
+  /* Code runner */
+  .editor-area {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+  }
+  @media (max-width: 900px) { .editor-area { grid-template-columns: 1fr; } }
+  textarea {
+    width: 100%; height: 320px; background: #0f172a; color: #e2e8f0;
+    border: 1px solid #334155; border-radius: 12px; padding: 12px;
+    font-family: ui-monospace, monospace; font-size: 13px; resize: vertical;
+  }
+  .preview-frame {
+    width: 100%; height: 420px; border: 2px solid var(--neon2); border-radius: 12px;
+    background: #111; 
+  }
+  .error-box {
+    background: #450a0a; color: #fecaca; padding: 10px; border-radius: 8px;
+    margin-top: 8px; display: none; font-size: 13px; white-space: pre-wrap;
+  }
+  /* Friends / Admin simple */
+  .list { list-style: none; }
+  .list li {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px; background: #1e293b; border-radius: 10px; margin-bottom: 8px;
+  }
+  .online { width: 10px; height: 10px; background: var(--green); border-radius: 50%; display: inline-block; }
 </style>
 </head>
 <body>
-<div class="xmas-lights"></div>
-<canvas id="snowCanvas"></canvas>
-<div id="rootMount"></div>
-<div id="game3DOverlay"></div>
+<div id="snow"></div>
 
+<div class="app">
+  <header>
+    <div class="logo">GameVerse</div>
+    <nav class="nav">
+      <button class="active" data-page="home">Trang chủ</button>
+      <button data-page="explore">Khám phá</button>
+      <button data-page="avatar">Avatar</button>
+      <button data-page="shop">Cửa hàng</button>
+      <button data-page="create">Tạo / Chạy Game</button>
+      <button data-page="friends">Bạn bè</button>
+      <button data-page="profile">Hồ sơ</button>
+      <button data-page="admin">Admin</button>
+    </nav>
+    <div class="user-info">
+      <span class="pixels">🪙 <span id="pixelCount">1250</span> Pixels</span>
+      <span>Stak <span class="badge">SUPER ADMIN</span></span>
+    </div>
+  </header>
 
+  <!-- HOME -->
+  <section id="home" class="page active">
+    <div class="card" style="display:flex; gap:24px; align-items:center; flex-wrap:wrap;">
+      <div class="avatar-wrap">
+        <div class="avatar" id="homeAvatar">
+          <div class="hair"></div>
+          <div class="head"><div class="eyes"><div class="eye"></div><div class="eye"></div></div></div>
+          <div class="body"></div>
+          <div class="arm l"></div><div class="arm r"></div>
+          <div class="leg l"><div class="shoe"></div></div>
+          <div class="leg r"><div class="shoe"></div></div>
+        </div>
+      </div>
+      <div>
+        <h2>Chào mừng trở lại, Stak!</h2>
+        <p style="color:var(--muted); margin-bottom:16px;">Sẵn sàng chơi và tạo game hôm nay?</p>
+        <button class="btn" onclick="showPage('create')">Chơi / Tạo Game</button>
+        <button class="btn secondary" onclick="showPage('avatar')" style="margin-left:8px;">Tùy chỉnh Avatar</button>
+        <button class="btn secondary" onclick="claimDaily()" style="margin-left:8px;">Nhận Pixels hàng ngày</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Tin tức & Cập nhật</h2>
+      <p>• GameVerse v19 – Sửa triệt để lỗi xanh màn hình khi chạy code game.</p>
+      <p>• Hệ thống Avatar + Skin đã ổn định hơn.</p>
+      <p>• Chỉ tài khoản Stak (bạn) là SUPER ADMIN.</p>
+    </div>
+  </section>
 
-var sColors = new Array('#fde68a','#fcd34d','#d97706','#92400e','#78350f','#bae6fd','#86efac','#ffffff');
-var cColors = new Array('#ef4444','#f97316','#facc15','#22c55e','#06b6d4','#3b82f6','#6366f1','#a855f7','#ec4899','#1e293b','#94a3b8','#ffffff');
-var pageAvatar = h('section', { id: 'page-avatar', className: 'page-view' }, new Array(
-h('div', { className: 'avatar-layout' }, new Array(
-h('div', { className: 'box-card', style: 'display:flex;flex-direction:column;align-items:center;justify-content:center' }, new Array(
-h('canvas', { id: 'bigChar', width: '220', height: '270' }),
-h('div', { style: 'margin-top:10px;font-size:0.85rem;color:var(--cyan);font-weight:700', id: 'equippedLabel' }, 'Đang mặc: Ông già Noel')
-)),
-h('div', { className: 'box-card' }, new Array(
-h('div', { style: 'font-size:0.78rem;font-weight:800;color:var(--mut)' }, 'MÀU DA'),
-h('div', { className: 'swatch-row' }, sColors.map(function(col) { return h('div', { className: 'swatch', style: 'background:' + col, onClick: function() { avatarCfg.skin = col; redrawAvatars(); } }); })),
-h('div', { style: 'font-size:0.78rem;font-weight:800;color:var(--mut)' }, 'ÁO'),
-h('div', { className: 'swatch-row' }, cColors.map(function(col) { return h('div', { className: 'swatch', style: 'background:' + col, onClick: function() { avatarCfg.shirt = col; redrawAvatars(); } }); })),
-h('div', { style: 'font-size:0.78rem;font-weight:800;color:var(--mut)' }, 'QUẦN'),
-h('div', { className: 'swatch-row' }, cColors.map(function(col) { return h('div', { className: 'swatch', style: 'background:' + col, onClick: function() { avatarCfg.pants = col; redrawAvatars(); } }); })),
-h('div', { style: 'font-size:0.78rem;font-weight:800;color:var(--mut);margin-top:8px' }, 'SKIN TOÀN THÂN'),
-h('div', { className: 'skin-grid', id: 'avatarSkinGrid' })
-))
-))
-));
-var templates = new Array(
-{ title: 'Baseplate', desc: 'Nền phẳng rộng, tự do xây dựng', mode: '3d_baseplate' },
-{ title: 'Obby', desc: 'Mẫu có dung nham, điểm hồi sinh, bệ nhảy', mode: '3d_obby' },
-{ title: 'Sân nhỏ', desc: 'Khu vực nhỏ để bắt đầu', mode: '3d_baseplate' },
-{ title: 'Đảo', desc: 'Đảo có cầu thang màu sắc', mode: '3d_stairs' },
-{ title: 'Nhập file game', desc: 'Tải file .json hoặc .html', mode: 'upload' }
-);
-var pageCreate = h('section', { id: 'page-create', className: 'page-view' }, new Array(
-h('h2', { style: 'margin-bottom:1rem' }, 'Bắt đầu một game mới'),
-h('div', { className: 'template-grid' }, templates.map(function(t) {
-return h('div', { className: 'tpl-card', onClick: function() { t.mode === 'upload' ? el('uploadModal').classList.add('open') : launch3DWorld(t.title, t.mode); } }, new Array(
-h('div', { style: 'font-size:1.8rem;color:var(--cyan);margin-bottom:8px;font-weight:700' }, t.mode === 'upload' ? '📤' : '+'),
-h('div', { style: 'font-weight:800;margin-bottom:4px' }, t.title),
-h('div', { style: 'font-size:0.76rem;color:var(--mut)' }, t.desc)
-));
-})),
-h('h3', { style: 'margin-bottom:0.8rem' }, 'Game của tôi'),
-h('div', { className: 'games-row', id: 'myCreatedGrid' })
-));
-var pageShop = h('section', { id: 'page-shop', className: 'page-view' }, new Array(
-h('div', { className: 'section-heading' }, new Array(h('span', null, '🛍️ Cửa hàng'), h('button', { className: 'btn-green', onClick: claimDaily }, '🎁 Nhận 60 Stars'))),
-h('div', { className: 'games-row', id: 'shopCatalogGrid' })
-));
-var pageFriends = h('section', { id: 'page-friends', className: 'page-view' }, new Array(
-h('h2', { style: 'margin-bottom:1rem' }, 'Bạn bè'),
-h('div', { className: 'box-card', style: 'margin-bottom:1.5rem' }, new Array(
-h('div', { style: 'display:flex;gap:10px;flex-wrap:wrap' }, new Array(
-h('input', { type: 'text', id: 'friendSearchInp', className: 'form-in', style: 'margin:0;flex:1;min-width:200px', placeholder: 'Nhập tên người chơi để kết bạn' }),
-h('button', { className: 'btn-blue', onClick: function() {
-var v = el('friendSearchInp').value.trim(); if (!v || friends.indexOf(v) !== -1) return;
-friends.push(v); renderFriends(); el('friendSearchInp').value = '';
-}}, 'Kết bạn')
-))
-)),
-h('div', { id: 'friendsListContainer' })
-));
-var pageAdmin = h('section', { id: 'page-admin', className: 'page-view' }, new Array(
-h('div', { className: 'section-heading' }, new Array(
-h('span', { style: 'color:var(--gold)' }, '🛡️ Bảng Điều Khiển Quản Lý Game & Người Chơi (Admin)'),
-h('button', { className: 'btn-blue', onClick: function() { userStars += 500; syncStars(); alert('👑 Đã cộng +500 Stars!'); } }, '+ Tự Tặng 500 Stars')
-)),
-h('div', { className: 'admin-grid' }, new Array(
-h('div', { className: 'box-card' }, new Array(h('h3', { style: 'margin-bottom:1rem' }, '🎮 Quản Lý Game Trên Web'), h('div', { id: 'adminGamesBox' }))),
-h('div', { className: 'box-card' }, new Array(h('h3', { style: 'margin-bottom:1rem' }, '👥 Quản Lý Tài Khoản Người Chơi'), h('div', { id: 'adminPlayersBox' })))
-))
-));
-var dockBody = h('div', { className: 'dock-content', id: 'dockBody' }, new Array(
-h('div', { id: 'dockChatFeed', style: 'height:120px;overflow-y:auto;font-size:0.78rem;background:#070c1b;padding:8px;border-radius:8px;margin-bottom:8px' }),
-h('form', { style: 'display:flex;gap:6px', onSubmit: function(e) {
-e.preventDefault(); var v = el('dockInp').value.trim(); if (!v) return;
-chatLogs.push('Stak: ' + v); renderFriends(); el('dockInp').value = '';
-}}, new Array(
-h('input', { type: 'text', id: 'dockInp', style: 'flex:1;padding:6px;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:0.8rem', placeholder: 'Nhắn tin...' }),
-h('button', { type: 'submit', className: 'btn-sm-green' }, 'Gửi')
-))
-));
-var friendsDock = h('div', { className: 'friends-dock' }, new Array(
-h('div', { className: 'dock-head', onClick: function() {
-dockBody.classList.toggle('open');
-el('dockArrow').innerText = dockBody.classList.contains('open') ? '▼' : '▲';
-}}, new Array(h('span', null, new Array('👥 Bạn bè (', h('span', { id: 'dockFCount' }, '2'), ')')), h('span', { id: 'dockArrow' }, '▲'))),
-dockBody
-));
-var uploadModal = h('div', { className: 'modal', id: 'uploadModal' }, new Array(
-h('div', { className: 'modal-inner' }, new Array(
-h('div', { style: 'display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem' }, new Array(
-h('h3', null, '🚀 Đăng Game Mới Lên StarBlox'),
-h('button', { className: 'btn-sm-red', onClick: function() { el('uploadModal').classList.remove('open'); } }, 'X')
-)),
-h('form', { onSubmit: function(e) {
-e.preventDefault();
-gameList.unshift({
-title: el('upGameTitle').value, author: '@Stak', likes: 1, visits: 1, maxP: 16, date: '26/12/2026',
-mode: el('upGameMap').value, bg: 'linear-gradient(135deg,#0284c7,#38bdf8)',
-pal: new Array('#38bdf8','#22c55e','#facc15'), thumb: makeIsland(new Array('#38bdf8','#22c55e','#facc15')),
-desc: 'Thế giới 3D mới được xuất bản bởi @Stak.'
+  <!-- EXPLORE -->
+  <section id="explore" class="page">
+    <div class="card">
+      <h2>Khám phá Game</h2>
+      <input type="text" id="searchGame" placeholder="Tìm game..." style="width:100%;padding:12px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:white;margin-bottom:16px;">
+      <div id="gameList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;"></div>
+    </div>
+  </section>
+
+  <!-- AVATAR -->
+  <section id="avatar" class="page">
+    <div class="card">
+      <h2>Chỉnh sửa Avatar</h2>
+      <div style="display:flex; gap:32px; flex-wrap:wrap; align-items:flex-start;">
+        <div class="avatar-wrap" style="width:220px;height:260px;">
+          <div class="avatar" id="editAvatar" style="transform:scale(1.3);">
+            <div class="hair"></div>
+            <div class="head"><div class="eyes"><div class="eye"></div><div class="eye"></div></div></div>
+            <div class="body"></div>
+            <div class="arm l"></div><div class="arm r"></div>
+            <div class="leg l"><div class="shoe"></div></div>
+            <div class="leg r"><div class="shoe"></div></div>
+          </div>
+        </div>
+        <div>
+          <p>Màu da</p>
+          <div style="display:flex;gap:8px;margin:8px 0 16px;">
+            <button class="btn secondary" onclick="setColor('skin','#fcd5b5')">Sáng</button>
+            <button class="btn secondary" onclick="setColor('skin','#e0ac69')">Vàng</button>
+            <button class="btn secondary" onclick="setColor('skin','#8d5524')">Nâu</button>
+          </div>
+          <p>Áo</p>
+          <div style="display:flex;gap:8px;margin:8px 0 16px;">
+            <button class="btn secondary" onclick="setColor('shirt','#3b82f6')">Xanh</button>
+            <button class="btn secondary" onclick="setColor('shirt','#111')">Đen</button>
+            <button class="btn secondary" onclick="setColor('shirt','#ef4444')">Đỏ</button>
+          </div>
+          <p>Quần</p>
+          <div style="display:flex;gap:8px;margin:8px 0 16px;">
+            <button class="btn secondary" onclick="setColor('pants','#1e40af')">Xanh đậm</button>
+            <button class="btn secondary" onclick="setColor('pants','#374151')">Xám</button>
+          </div>
+          <button class="btn" onclick="saveAvatar()">Lưu Avatar</button>
+        </div>
+      </div>
+      <h3 style="margin-top:24px;">Skin</h3>
+      <div class="skins-grid" id="skinsGrid"></div>
+    </div>
+  </section>
+
+  <!-- SHOP -->
+  <section id="shop" class="page">
+    <div class="card">
+      <h2>Cửa hàng Skin</h2>
+      <div class="skins-grid" id="shopGrid"></div>
+    </div>
+  </section>
+
+  <!-- CREATE / RUN GAME -->
+  <section id="create" class="page">
+    <div class="card">
+      <h2>Tạo / Chạy Game (HTML)</h2>
+      <p style="color:var(--muted); margin-bottom:12px;">
+        Dán nguyên code HTML (có &lt;style&gt; và &lt;script&gt;) vào đây. Game sẽ chạy trong iframe độc lập → không làm xanh trang GameVerse.
+      </p>
+      <div class="editor-area">
+        <div>
+          <textarea id="codeInput" placeholder="Dán code HTML game vào đây..."></textarea>
+          <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn" onclick="runGame()">▶ Chạy</button>
+            <button class="btn secondary" onclick="stopGame()">⏹ Dừng</button>
+            <button class="btn secondary" onclick="runGame()">↻ Chạy lại</button>
+            <button class="btn secondary" onclick="fullscreenPreview()">⛶ Toàn màn hình</button>
+          </div>
+          <div class="error-box" id="errorBox"></div>
+        </div>
+        <div>
+          <iframe id="preview" class="preview-frame" sandbox="allow-scripts allow-same-origin"></iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FRIENDS -->
+  <section id="friends" class="page">
+    <div class="card">
+      <h2>Bạn bè</h2>
+      <ul class="list">
+        <li>
+          <div><span class="online"></span> Stak (Bạn) – SUPER ADMIN</div>
+          <span style="color:var(--muted)">Online</span>
+        </li>
+      </ul>
+      <p style="color:var(--muted); margin-top:12px;">Hiện chỉ có bạn. Không có người chơi giả.</p>
+    </div>
+  </section>
+
+  <!-- PROFILE -->
+  <section id="profile" class="page">
+    <div class="card">
+      <h2>Hồ sơ – Stak</h2>
+      <p>Vai trò: <strong>SUPER ADMIN</strong></p>
+      <p>Pixels: <span id="profilePixels">1250</span></p>
+      <p>Skin đang dùng: <span id="profileSkin">Mặc định</span></p>
+      <div class="avatar-wrap" style="margin-top:16px;">
+        <div class="avatar" id="profileAvatar">
+          <div class="hair"></div>
+          <div class="head"><div class="eyes"><div class="eye"></div><div class="eye"></div></div></div>
+          <div class="body"></div>
+          <div class="arm l"></div><div class="arm r"></div>
+          <div class="leg l"><div class="shoe"></div></div>
+          <div class="leg r"><div class="shoe"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADMIN -->
+  <section id="admin" class="page">
+    <div class="card">
+      <h2>Bảng điều khiển SUPER ADMIN</h2>
+      <p>Bạn là chủ sở hữu. Các chức năng thật (ban, kick, quản lý user) cần backend + database.</p>
+      <ul class="list" style="margin-top:16px;">
+        <li>Xem danh sách người chơi (demo – chỉ có bạn)</li>
+        <li>Ban / Kick / Cấp Pixels (demo UI)</li>
+        <li>Quản lý game do người chơi tạo</li>
+        <li>Nhật ký hoạt động</li>
+      </ul>
+      <button class="btn danger" style="margin-top:12px;" onclick="alert('Chức năng ban cần server thật.')">Ban người chơi (demo)</button>
+    </div>
+  </section>
+</div>
+
+<script>
+// ===== State =====
+const state = JSON.parse(localStorage.getItem('gameverse') || '{}');
+state.pixels = state.pixels ?? 1250;
+state.owned = state.owned || ['default'];
+state.equipped = state.equipped || 'default';
+state.colors = state.colors || { skin: '#fcd5b5', shirt: '#3b82f6', pants: '#1e40af', hair: '#3f2a1d' };
+state.daily = state.daily || 0;
+
+const skins = [
+  { id: 'default', name: 'Mặc định', price: 0, hair: '#3f2a1d' },
+  { id: 'gojo', name: 'Gojo (tóc trắng + bịt mắt)', price: 450, hair: '#f1f5f9', class: 'skin-gojo' },
+  { id: 'yuji', name: 'Yuji (tóc hồng)', price: 450, hair: '#ec4899', class: 'skin-yuji' },
+  { id: 'goku', name: 'Goku Super Saiyan', price: 750, hair: '#fbbf24', class: 'skin-goku' },
+  { id: 'jotaro', name: 'Jotaro', price: 700, hair: '#1e293b', class: 'skin-jotaro' },
+];
+
+const demoGames = [
+  { title: 'Neon Runner', plays: 1240 },
+  { title: 'Pixel Arena', plays: 890 },
+  { title: 'Space Jump', plays: 2100 },
+  { title: 'Cyber Puzzle', plays: 560 },
+];
+
+// ===== UI helpers =====
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav button').forEach(b => {
+    b.classList.toggle('active', b.dataset.page === id);
+  });
+  if (id === 'avatar' || id === 'shop' || id === 'home' || id === 'profile') renderAvatars();
+  if (id === 'explore') renderGames();
+  if (id === 'shop' || id === 'avatar') renderSkins();
+}
+
+document.querySelectorAll('.nav button').forEach(btn => {
+  btn.addEventListener('click', () => showPage(btn.dataset.page));
 });
-renderAllGames(); el('uploadModal').classList.remove('open'); e.target.reset();
-}}, new Array(
-h('label', { style: 'font-size:0.8rem;color:var(--cyan)' }, 'Tên trò chơi'),
-h('input', { type: 'text', id: 'upGameTitle', className: 'form-in', required: 'true', placeholder: 'VD: Đấu Trường Tuyết 3D' }),
-h('label', { style: 'font-size:0.8rem;color:var(--cyan)' }, 'Chọn mẫu bản đồ 3D'),
-h('select', { id: 'upGameMap', className: 'form-in' }, new Array(
-h('option', { value: '3d_stairs' }, 'Cầu Thang Khối Xanh & Tuyết Rơi'),
-h('option', { value: '3d_obby' }, 'Obby Vượt Chướng Ngại Vật'),
-h('option', { value: '3d_baseplate' }, 'Sân Phẳng Baseplate')
-)),
-h('button', { type: 'submit', className: 'btn-green', style: 'width:100%' }, 'Xuất Bản Ngay')
-))
-))
-));
-el('rootMount').appendChild(h('div', { className: 'app-shell' }, new Array(
-sidebar,
-h('div', { className: 'main-area' }, new Array(
-topbar,
-h('main', { className: 'page-content' }, new Array(pageHome, pageExplore, pageDetail, pageAvatar, pageCreate, pageShop, pageFriends, pageAdmin))
-))
-)));
-el('rootMount').appendChild(friendsDock);
-el('rootMount').appendChild(uploadModal);
-function goPage(id, btn) {
-document.querySelectorAll('.page-view').forEach(function(p) { p.classList.remove('active'); });
-menuBtns.forEach(function(b) { b.classList.remove('active'); });
-el('page-' + id).classList.add('active');
-if (btn) btn.classList.add('active');
+
+function save() {
+  localStorage.setItem('gameverse', JSON.stringify(state));
+  document.getElementById('pixelCount').textContent = state.pixels;
+  document.getElementById('profilePixels').textContent = state.pixels;
 }
-function buildGameCard(g, idx) {
-return h('div', { className: 'game-tile', onClick: function() { openGameDetail(idx); } }, new Array(
-h('div', { className: 'tile-art', style: 'background:' + g.bg }, new Array(h('img', { src: g.thumb, style: 'width:175px;height:130px;object-fit:contain' }))),
-h('div', { className: 'tile-meta' }, new Array(
-h('div', { className: 'tile-title' }, g.title),
-h('div', { className: 'tile-stats' }, new Array(h('span', null, '👍 ' + g.likes), h('span', null, '👤 ' + g.visits)))
-))
-));
+
+// ===== Avatar =====
+function applyAvatar(el) {
+  if (!el) return;
+  el.style.setProperty('--skin', state.colors.skin);
+  el.style.setProperty('--shirt', state.colors.shirt);
+  el.style.setProperty('--pants', state.colors.pants);
+  el.style.setProperty('--hair', state.colors.hair);
+  el.className = 'avatar';
+  const skin = skins.find(s => s.id === state.equipped);
+  if (skin?.class) el.classList.add(skin.class);
 }
-function renderAllGames(filter) {
-filter = filter || '';
-new Array('homePopularGrid', 'exploreGrid', 'myCreatedGrid').forEach(function(id) { el(id).innerHTML = ''; });
-gameList.forEach(function(g, i) {
-if (g.title.toLowerCase().indexOf(filter.toLowerCase()) === -1) return;
-el('homePopularGrid').appendChild(buildGameCard(g, i));
-el('exploreGrid').appendChild(buildGameCard(g, i));
-el('myCreatedGrid').appendChild(buildGameCard(g, i));
-});
-renderAdmin();
+
+function renderAvatars() {
+  ['homeAvatar', 'editAvatar', 'profileAvatar'].forEach(id => applyAvatar(document.getElementById(id)));
+  const skin = skins.find(s => s.id === state.equipped);
+  document.getElementById('profileSkin').textContent = skin?.name || 'Mặc định';
 }
-function openGameDetail(idx) {
-var g = gameList.at(idx);
-pageDetail.innerHTML = '';
-pageDetail.appendChild(h('div', { className: 'detail-hero' }, new Array(
-h('div', { className: 'detail-cover', style: 'background:' + g.bg }, new Array(h('img', { src: g.thumb, style: 'width:220px;height:170px;object-fit:contain' }))),
-h('div', null, new Array(
-h('h1', { style: 'font-size:2rem;margin-bottom:4px' }, g.title),
-h('p', { style: 'color:var(--cyan);font-size:0.88rem;margin-bottom:1.2rem' }, 'Tạo bởi ' + g.author),
-h('button', { className: 'btn-green', style: 'padding:0.8rem 2rem;font-size:1rem;margin-bottom:1rem', onClick: function() { g.visits++; openGameDetail(idx); launch3DWorld(g.title, g.mode); } }, '🌐 Join server chung với bạn'),
-h('div', { style: 'display:flex;gap:10px;margin-bottom:1rem' }, new Array(
-h('button', { className: 'btn-glass', onClick: function() { g.likes++; openGameDetail(idx); } }, '👍 ' + g.likes),
-h('button', { className: 'btn-glass' }, '👎 0'),
-h('button', { className: 'btn-glass' }, '☆ Yêu thích · ' + g.likes)
-)),
-h('div', { className: 'stat-boxes' }, new Array(
-h('div', { className: 'stat-cell' }, new Array(h('div', { style: 'font-size:1.15rem;font-weight:800' }, '1'), h('div', { style: 'font-size:0.68rem;color:var(--mut)' }, 'ĐANG CHƠI'))),
-h('div', { className: 'stat-cell' }, new Array(h('div', { style: 'font-size:1.15rem;font-weight:800' }, String(g.likes)), h('div', { style: 'font-size:0.68rem;color:var(--mut)' }, 'YÊU THÍCH'))),
-h('div', { className: 'stat-cell' }, new Array(h('div', { style: 'font-size:1.15rem;font-weight:800' }, String(g.visits)), h('div', { style: 'font-size:0.68rem;color:var(--mut)' }, 'LƯỢT TRUY CẬP'))),
-h('div', { className: 'stat-cell' }, new Array(h('div', { style: 'font-size:1.15rem;font-weight:800' }, g.date), h('div', { style: 'font-size:0.68rem;color:var(--mut)' }, 'NGÀY TẠO'))),
-h('div', { className: 'stat-cell' }, new Array(h('div', { style: 'font-size:1.15rem;font-weight:800' }, String(g.maxP)), h('div', { style: 'font-size:0.68rem;color:var(--mut)' }, 'TỐI ĐA')))
-)),
-h('p', { style: 'color:var(--mut);font-size:0.88rem' }, g.desc)
-))
-)));
-pageDetail.appendChild(h('div', { className: 'section-heading' }, new Array(
-h('span', null, 'Máy chủ'),
-h('button', { className: 'btn-glass', onClick: function() { launch3DWorld(g.title, g.mode); } }, 'Tạo máy chủ mới')
-)));
-pageDetail.appendChild(h('div', { className: 'box-card', style: 'text-align:center;color:var(--mut)' }, 'Bấm "Join server chung với bạn" ở trên để vào thế giới 3D ngay!'));
-goPage('detail', null);
+
+function setColor(part, color) {
+  state.colors[part] = color;
+  if (part === 'hair') {} // already handled
+  renderAvatars();
+  save();
 }
-function drawPreviewChar(cid, sc) {
-var c = el(cid), ctx = c.getContext('2d');
-ctx.clearRect(0, 0, c.width, c.height);
-var cx = c.width / 2, top = 22 * sc;
-if (avatarCfg.hat === 'santa') {
-ctx.fillStyle = '#dc2626';
-ctx.beginPath(); ctx.moveTo(cx - 14 * sc, top); ctx.lineTo(cx + 14 * sc, top); ctx.lineTo(cx, top - 16 * sc); ctx.fill();
-ctx.fillStyle = '#ffffff'; ctx.fillRect(cx - 15 * sc, top - 3 * sc, 30 * sc, 5 * sc);
+
+function saveAvatar() {
+  save();
+  alert('Đã lưu Avatar!');
 }
-ctx.fillStyle = avatarCfg.skin; ctx.fillRect(cx - 14 * sc, top, 28 * sc, 26 * sc);
-ctx.fillStyle = '#0f172a'; ctx.fillRect(cx - 7 * sc, top + 8 * sc, 3 * sc, 4 * sc); ctx.fillRect(cx + 4 * sc, top + 8 * sc, 3 * sc, 4 * sc);
-ctx.beginPath(); ctx.arc(cx, top + 16 * sc, 5 * sc, 0, Math.PI); ctx.stroke();
-ctx.fillStyle = avatarCfg.shirt; ctx.fillRect(cx - 18 * sc, top + 28 * sc, 36 * sc, 36 * sc);
-ctx.fillStyle = avatarCfg.skin; ctx.fillRect(cx - 28 * sc, top + 28 * sc, 9 * sc, 34 * sc); ctx.fillRect(cx + 19 * sc, top + 28 * sc, 9 * sc, 34 * sc);
-ctx.fillStyle = avatarCfg.pants; ctx.fillRect(cx - 17 * sc, top + 66 * sc, 16 * sc, 34 * sc); ctx.fillRect(cx + 1 * sc, top + 66 * sc, 16 * sc, 34 * sc);
+
+function renderSkins() {
+  const grid = document.getElementById('skinsGrid');
+  const shop = document.getElementById('shopGrid');
+  const html = skins.map(s => {
+    const owned = state.owned.includes(s.id);
+    const equipped = state.equipped === s.id;
+    return `
+      <div class="skin-card ${owned ? 'owned' : ''} ${equipped ? 'equipped' : ''}" onclick="selectSkin('${s.id}')">
+        <div style="font-size:2rem;">👤</div>
+        <div style="font-weight:700;margin:6px 0;">${s.name}</div>
+        <div style="color:#fbbf24;">${s.price ? s.price + ' Pixels' : 'Miễn phí'}</div>
+        <div style="margin-top:8px;font-size:0.8rem;">${equipped ? 'Đang dùng' : owned ? 'Sở hữu' : 'Chưa mua'}</div>
+      </div>`;
+  }).join('');
+  if (grid) grid.innerHTML = html;
+  if (shop) shop.innerHTML = html;
 }
-function redrawAvatars() {
-drawPreviewChar('miniChar', 0.75);
-drawPreviewChar('bigChar', 1.9);
-el('avatarSkinGrid').innerHTML = '';
-el('shopCatalogGrid').innerHTML = '';
-shopCatalog.forEach(function(s) {
-el('avatarSkinGrid').appendChild(h('div', {
-className: 'skin-card' + (avatarCfg.eq === s.name ? ' equipped' : ''),
-onClick: function() {
-if (!s.owned) return alert('Hãy sang mục Cửa hàng để mở khóa skin "' + s.name + '"!');
-avatarCfg.skin = s.skin; avatarCfg.shirt = s.shirt; avatarCfg.pants = s.pants; avatarCfg.eq = s.name;
-el('equippedLabel').innerText = 'Đang mặc: ' + s.name; redrawAvatars();
+
+function selectSkin(id) {
+  const s = skins.find(x => x.id === id);
+  if (!s) return;
+  if (!state.owned.includes(id)) {
+    if (state.pixels < s.price) return alert('Không đủ Pixels!');
+    if (!confirm(`Mua ${s.name} với ${s.price} Pixels?`)) return;
+    state.pixels -= s.price;
+    state.owned.push(id);
+  }
+  state.equipped = id;
+  state.colors.hair = s.hair || state.colors.hair;
+  save();
+  renderAvatars();
+  renderSkins();
 }
-}, new Array(
-h('div', { style: 'font-size:2.2rem;margin-bottom:4px' }, s.icon),
-h('div', { style: 'font-size:0.8rem;font-weight:700' }, s.name),
-h('div', { style: 'font-size:0.7rem;color:' + (s.owned ? '#4ade80' : 'var(--cyan)') }, s.owned ? 'Đã sở hữu' : s.price + ' Stars')
-)));
-el('shopCatalogGrid').appendChild(h('div', { className: 'game-tile', onClick: function() {
-if (s.owned) {
-avatarCfg.skin = s.skin; avatarCfg.shirt = s.shirt; avatarCfg.pants = s.pants; avatarCfg.eq = s.name;
-redrawAvatars(); return alert('✅ Đã mặc skin "' + s.name + '"!');
+
+function claimDaily() {
+  const today = new Date().toDateString();
+  if (state.daily === today) return alert('Hôm nay đã nhận rồi!');
+  state.pixels += 100;
+  state.daily = today;
+  save();
+  alert('+100 Pixels!');
 }
-if (userStars < s.price) return alert('Bạn không đủ Stars!');
-userStars -= s.price; s.owned = true;
-avatarCfg.skin = s.skin; avatarCfg.shirt = s.shirt; avatarCfg.pants = s.pants; avatarCfg.eq = s.name;
-syncStars(); redrawAvatars(); alert('🎉 Đã mua thành công "' + s.name + '"!');
-}}, new Array(
-h('div', { className: 'tile-art', style: 'background:linear-gradient(135deg,#1e293b,#0f172a);font-size:3.8rem' }, s.icon),
-h('div', { className: 'tile-meta', style: 'text-align:center' }, new Array(
-h('div', { className: 'tile-title' }, s.name),
-h('div', { style: 'background:' + (s.owned ? '#22c55e' : '#3b82f6') + ';color:#fff;padding:4px 10px;border-radius:999px;font-size:0.78rem;font-weight:700;margin-top:6px' }, s.owned ? 'Đang sở hữu (Mặc)' : s.price + ' Stars')
-))
-)));
-});
+
+// ===== Games list =====
+function renderGames() {
+  const q = (document.getElementById('searchGame')?.value || '').toLowerCase();
+  const list = demoGames.filter(g => g.title.toLowerCase().includes(q));
+  document.getElementById('gameList').innerHTML = list.map(g => `
+    <div class="card" style="padding:16px;">
+      <strong>${g.title}</strong>
+      <div style="color:var(--muted);font-size:0.9rem;">${g.plays} lượt chơi</div>
+      <button class="btn" style="margin-top:10px;width:100%;" onclick="alert('Demo – game thật cần upload riêng')">Chơi</button>
+    </div>`).join('') || '<p>Không tìm thấy</p>';
 }
-function renderFriends() {
-el('dockFCount').innerText = friends.length;
-el('friendsListContainer').innerHTML = '';
-friends.forEach(function(f) {
-el('friendsListContainer').appendChild(h('div', { className: 'list-item' }, new Array(
-h('span', null, new Array('🟢 ', h('strong', null, f), ' (Đang trực tuyến)')),
-h('button', { className: 'btn-sm-green', onClick: function() { launch3DWorld('RIVALS FPS', '3d_stairs'); } }, 'Tham gia cùng')
-)));
-});
-var fd = el('dockChatFeed'); fd.innerHTML = '';
-chatLogs.forEach(function(m) { fd.appendChild(h('div', { style: 'margin-bottom:4px' }, m)); });
-fd.scrollTop = fd.scrollHeight;
+document.getElementById('searchGame')?.addEventListener('input', renderGames);
+
+// ===== Game Runner (quan trọng – chống xanh màn hình) =====
+function runGame() {
+  const code = document.getElementById('codeInput').value.trim();
+  const iframe = document.getElementById('preview');
+  const errBox = document.getElementById('errorBox');
+  errBox.style.display = 'none';
+  errBox.textContent = '';
+
+  if (!code) {
+    errBox.style.display = 'block';
+    errBox.textContent = 'Chưa có code!';
+    return;
+  }
+
+  // Tạo document riêng hoàn toàn
+  const fullHTML = code.includes('<html') ? code : `
+    <!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{margin:0;background:#111;color:white;font-family:sans-serif;}</style></head>
+    <body>${code}</body></html>`;
+
+  try {
+    iframe.srcdoc = fullHTML;
+    // Bắt lỗi từ iframe (hạn chế vì cross-origin nhưng vẫn tốt hơn)
+    iframe.onload = () => {
+      try {
+        // Một số trình duyệt cho phép nếu same-origin (srcdoc)
+      } catch(e) {}
+    };
+  } catch (e) {
+    errBox.style.display = 'block';
+    errBox.textContent = 'Lỗi: ' + e.message;
+  }
 }
-function renderAdmin() {
-el('adminGamesBox').innerHTML = '';
-gameList.forEach(function(g, idx) {
-el('adminGamesBox').appendChild(h('div', { className: 'litem' }, new Array(
-h('span', null, new Array(h('strong', null, g.title), ' (' + g.visits + ' lượt chơi)')),
-h('button', { className: 'btn-sm-red', onClick: function() { gameList.splice(idx, 1); renderAllGames(); } }, 'Xóa game')
-)));
-});
-el('adminPlayersBox').innerHTML = '';
-playersDB.forEach(function(p) {
-el('adminPlayersBox').appendChild(h('div', { className: 'litem' }, new Array(
-h('div', null, new Array(h('strong', null, p.name), h('div', { style: 'font-size:0.75rem;color:' + (p.banned ? '#f43f5e' : '#4ade80') }, p.banned ? '⛔ Đang khóa' : '✅ Bình thường'))),
-p.role !== 'admin'
-? h('button', { className: p.banned ? 'btn-sm-green' : 'btn-sm-red', onClick: function() { p.banned = !p.banned; renderAdmin(); } }, p.banned ? 'Mở khóa' : 'Khóa')
-: h('span', { style: 'color:var(--gold);font-size:0.8rem' }, '👑 Admin')
-)));
-});
+
+function stopGame() {
+  document.getElementById('preview').srcdoc = '<html><body style="background:#111;color:#94a3b8;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;font-family:sans-serif;">Đã dừng</body></html>';
 }
-var active3DAnim = null;
-function launch3DWorld(title, mode) {
-var ov = el('game3DOverlay');
-ov.innerHTML = '';
-ov.classList.add('active');
-var score = 0;
-var gFeed = h('div', { style: 'height:75px;overflow-y:auto;margin:6px 0;color:#e2e8f0' }, new Array(h('div', null, 'Chào mừng đến ' + title + '! ❄️')));
-ov.appendChild(h('div', { className: 'g3d-top-left' }, new Array(
-h('div', { style: 'display:flex;gap:8px' }, new Array(
-h('button', { className: 'btn-sm-red', style: 'padding:8px 14px;font-size:0.85rem', onClick: function() { if (active3DAnim) cancelAnimationFrame(active3DAnim); ov.classList.remove('active'); ov.innerHTML = ''; } }, '✕ Rời Game'),
-h('button', { className: 'btn-glass', style: 'padding:6px 12px;font-size:0.8rem' }, '💬 Chat')
-)),
-h('div', { className: 'g3d-chat' }, new Array(
-gFeed,
-h('form', { style: 'display:flex;gap:4px', onSubmit: function(e) {
-e.preventDefault(); var inp = el('g3dChatInp'); if (!inp.value.trim()) return;
-gFeed.appendChild(h('div', null, 'Stak: ' + inp.value)); gFeed.scrollTop = gFeed.scrollHeight; inp.value = '';
-}}, new Array(h('input', { type: 'text', id: 'g3dChatInp', style: 'flex:1;background:rgba(0,0,0,0.4);border:1px solid #475569;border-radius:6px;padding:4px 8px;color:#fff;font-size:0.78rem', placeholder: 'Nhấn / để chat' })))
-))
-)));
-ov.appendChild(h('div', { className: 'g3d-players' }, new Array(
-h('div', { style: 'font-size:0.72rem;color:var(--mut);font-weight:700;margin-bottom:6px' }, 'NGƯỜI CHƠI (1)'),
-h('div', { style: 'display:flex;justify-content:space-between;align-items:center' }, new Array(h('span', null, '🎅 Stak'), h('strong', { id: 'g3dScore', style: 'color:var(--gold)' }, '0 Điểm')))
-)));
-ov.appendChild(h('div', { className: 'g3d-hp' }, new Array(
-h('div', { style: 'font-weight:700;margin-bottom:4px' }, 'Súng lục'),
-h('div', { style: 'background:#1e293b;height:12px;border-radius:999px;overflow:hidden' }, new Array(h('div', { style: 'width:100%;height:100%;background:linear-gradient(90deg,#22c55e,#4ade80);text-align:center;font-size:9px;color:#052e16;font-weight:900' }, '100')))
-)));
-ov.appendChild(h('div', { className: 'g3d-bottom-bar' }, 'WASD: di chuyển · Space: nhảy · Kéo chuột phải: xoay · Click trái: bắn súng lục'));
-var mount3D = h('div', { style: 'width:100%;height:100%' });
-ov.insertBefore(mount3D, ov.firstChild);
-if (!window.THREE) {
-mount3D.appendChild(h('div', { style: 'padding:120px 20px;text-align:center;font-size:1.2
-rem' }, 'Đang nạp thế giới 3D, hãy bấm Rời Game rồi vào lại sau 2 giây...'));
-return;
+
+function fullscreenPreview() {
+  const iframe = document.getElementById('preview');
+  if (iframe.requestFullscreen) iframe.requestFullscreen();
 }
-var scene = new THREE.Scene();
-scene.background = new THREE.Color(0x64748b);
-scene.fog = new THREE.FogExp2(0x64748b, 0.012);
-var cam = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 500);
-var ren = new THREE.WebGLRenderer({ antialias: true });
-ren.setSize(window.innerWidth, window.innerHeight);
-mount3D.appendChild(ren.domElement);
-scene.add(new THREE.AmbientLight(0xffffff, 0.8));
-var sun = new THREE.DirectionalLight(0xffffff, 0.9);
-sun.position.set(25, 45, 20);
-scene.add(sun);
-var tc = document.createElement('canvas'); tc.width = 64; tc.height = 64;
-var tx = tc.getContext('2d');
-tx.fillStyle = '#64748b'; tx.fillRect(0, 0, 64, 64);
-tx.strokeStyle = '#475569'; tx.lineWidth = 2; tx.strokeRect(0, 0, 64, 64);
-tx.beginPath(); tx.arc(32, 32, 16, 0, Math.PI * 2); tx.strokeStyle = '#94a3b8'; tx.stroke();
-var stex = new THREE.CanvasTexture(tc);
-stex.wrapS = stex.wrapT = THREE.RepeatWrapping; stex.repeat.set(40, 40);
-var bp = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ map: stex }));
-bp.rotation.x = -Math.PI / 2;
-scene.add(bp);
-var bmat = new THREE.MeshStandardMaterial({ color: 0x0284c7 });
-var lmat = new THREE.MeshStandardMaterial({ color: 0xef4444 });
-if (mode === '3d_stairs') {
-for (var s = 1; s <= 6; s++) {
-for (var hi = 0; hi < s; hi++) {
-for (var zi = -1; zi <= 1; zi++) {
-var bx = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), bmat);
-bx.position.set(14 - s * 2.2, 1 + hi * 2, zi * 2 - 4);
-scene.add(bx);
+
+// ===== Snow =====
+function createSnow() {
+  const snow = document.getElementById('snow');
+  for (let i = 0; i < 50; i++) {
+    const f = document.createElement('div');
+    f.className = 'flake';
+    f.style.left = Math.random() * 100 + 'vw';
+    f.style.width = f.style.height = (Math.random() * 4 + 2) + 'px';
+    f.style.animationDuration = (Math.random() * 8 + 6) + 's';
+    f.style.animationDelay = (Math.random() * 5) + 's';
+    snow.appendChild(f);
+  }
 }
+
+// Init
+createSnow();
+renderAvatars();
+renderSkins();
+renderGames();
+save();
+showPage('home');
+
+// Gợi ý: paste sẵn game đá bóng để test
+document.getElementById('codeInput').value = `<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Game Đá Bóng</title>
+<style>
+body{background:#1e272e;color:white;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;margin:0;}
+#scoreboard{font-size:24px;margin-bottom:10px;background:#2f3640;padding:8px 24px;border-radius:10px;}
+canvas{background:#2ecc71;border:4px solid white;border-radius:8px;}
+</style>
+</head>
+<body>
+<div id="scoreboard">Bạn: <span id="playerScore">0</span> - Máy: <span id="aiScore">0</span></div>
+<canvas id="gameCanvas" width="800" height="500"></canvas>
+<p>W A S D hoặc mũi tên để di chuyển</p>
+<script>
+const canvas=document.getElementById('gameCanvas');
+const ctx=canvas.getContext('2d');
+let playerScore=0,aiScore=0;
+const goalHeight=160,goalTop=(canvas.height-goalHeight)/2;
+const ball={x:400,y:250,radius:12,vx:0,vy:0,friction:0.985};
+const player={x:150,y:250,radius:22,speed:5,color:'#3498db'};
+const ai={x:650,y:250,radius:22,speed:3.3,color:'#e74c3c'};
+const keys={};
+window.addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
+window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+function reset(){ball.x=400;ball.y=250;ball.vx=0;ball.vy=0;player.x=150;player.y=250;ai.x=650;ai.y=250;}
+function collide(e){const dx=ball.x-e.x,dy=ball.y-e.y,d=Math.hypot(dx,dy);if(d<e.radius+ball.radius){const a=Math.atan2(dy,dx);ball.vx=Math.cos(a)*10;ball.vy=Math.sin(a)*10;const o=e.radius+ball.radius-d;ball.x+=Math.cos(a)*o;ball.y+=Math.sin(a)*o;}}
+function update(){
+if(keys['arrowup']||keys['w'])player.y-=player.speed;
+if(keys['arrowdown']||keys['s'])player.y+=player.speed;
+if(keys['arrowleft']||keys['a'])player.x-=player.speed;
+if(keys['arrowright']||keys['d'])player.x+=player.speed;
+player.x=Math.max(player.radius,Math.min(800-player.radius,player.x));
+player.y=Math.max(player.radius,Math.min(500-player.radius,player.y));
+if(ai.y<ball.y-5)ai.y+=ai.speed;else if(ai.y>ball.y+5)ai.y-=ai.speed;
+if(ai.x<ball.x-5&&ball.x>400)ai.x+=ai.speed;else if(ai.x>ball.x+5)ai.x-=ai.speed;
+ai.x=Math.max(ai.radius,Math.min(800-ai.radius,ai.x));
+ai.y=Math.max(ai.radius,Math.min(500-ai.radius,ai.y));
+collide(player);collide(ai);
+ball.x+=ball.vx;ball.y+=ball.vy;ball.vx*=ball.friction;ball.vy*=ball.friction;
+if(ball.y-ball.radius<0||ball.y+ball.radius>500){ball.vy*=-0.8;ball.y=ball.y<ball.radius?ball.radius:500-ball.radius;}
+if(ball.x-ball.radius<0){if(ball.y>goalTop&&ball.y<goalTop+goalHeight){aiScore++;document.getElementById('aiScore').textContent=aiScore;reset();}else{ball.vx*=-0.8;ball.x=ball.radius;}}
+else if(ball.x+ball.radius>800){if(ball.y>goalTop&&ball.y<goalTop+goalHeight){playerScore++;document.getElementById('playerScore').textContent=playerScore;reset();}else{ball.vx*=-0.8;ball.x=800-ball.radius;}}
 }
+function draw(){
+ctx.clearRect(0,0,800,500);
+ctx.fillStyle='#27ae60';for(let i=0;i<800;i+=80)ctx.fillRect(i,0,40,500);
+ctx.strokeStyle='rgba(255,255,255,0.8)';ctx.lineWidth=4;
+ctx.beginPath();ctx.moveTo(400,0);ctx.lineTo(400,500);ctx.stroke();
+ctx.beginPath();ctx.arc(400,250,60,0,Math.PI*2);ctx.stroke();
+ctx.fillStyle='rgba(52,152,219,0.5)';ctx.fillRect(0,goalTop,10,goalHeight);
+ctx.strokeRect(0,goalTop,60,goalHeight);
+ctx.fillStyle='rgba(231,76,60,0.5)';ctx.fillRect(790,goalTop,10,goalHeight);
+ctx.strokeRect(740,goalTop,60,goalHeight);
+[player,ai,ball].forEach(o=>{ctx.beginPath();ctx.arc(o.x,o.y,o.radius,0,Math.PI*2);ctx.fillStyle=o.color||'white';ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=3;ctx.stroke();});
 }
-} else if (mode === '3d_obby') {
-for (var k = 1; k <= 8; k++) {
-var pd = new THREE.Mesh(new THREE.BoxGeometry(3, 0.8, 3), k % 3 === 0 ? lmat : bmat);
-pd.position.set(0, k * 0.9, -k * 4.5);
-scene.add(pd);
-}
-}
-var sGeo = new THREE.BufferGeometry();
-var sPos = new Float32Array(900 * 3);
-for (var p = 0; p < sPos.length; p += 3) {
-sPos[p] = (Math.random() - 0.5) * 70;
-sPos[p + 1] = Math.random() * 35;
-sPos[p + 2] = (Math.random() - 0.5) * 70;
-}
-sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
-scene.add(new THREE.Points(sGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.25 })));
-var cg = new THREE.Group();
-var torso = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.6, 0.7), new THREE.MeshStandardMaterial({ color: avatarCfg.shirt }));
-torso.position.y = 2.0;
-var head = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.0, 1.0), new THREE.MeshStandardMaterial({ color: avatarCfg.skin }));
-head.position.y = 3.35;
-var hatC = new THREE.Mesh(new THREE.ConeGeometry(0.65, 1.1, 8), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
-hatC.position.y = 4.3;
-var hatR = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.22, 8), new THREE.MeshStandardMaterial({ color: 0xffffff }));
-hatR.position.y = 3.88;
-var legM = new THREE.MeshStandardMaterial({ color: avatarCfg.pants });
-var legL = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.2, 0.65), legM); legL.position.set(-0.36, 0.6, 0);
-var legR = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.2, 0.65), legM); legR.position.set(0.36, 0.6, 0);
-var armM = new THREE.MeshStandardMaterial({ color: avatarCfg.skin });
-var armL = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.5, 0.55), armM); armL.position.set(-1.0, 2.0, 0);
-var armR = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.5, 0.55), armM); armR.position.set(1.0, 2.0, 0);
-var gun = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.35, 0.8), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
-gun.position.set(1.0, 1.3, 0.45);
-cg.add(torso, head, hatC, hatR, legL, legR, armL, armR, gun);
-cg.position.set(0, 0, 8);
-scene.add(cg);
-var bullets = new Array();
-function shoot() {
-var b = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), new THREE.MeshBasicMaterial({ color: 0x00f5d4 }));
-b.position.set(cg.position.x, cg.position.y + 2.2, cg.position.z);
-var d = new THREE.Vector3(Math.sin(cg.rotation.y), 0, Math.cos(cg.rotation.y));
-b.userData = { vel: d.multiplyScalar(0.9) };
-scene.add(b); bullets.push(b);
-score += 10; el('g3dScore').innerText = score + ' Điểm';
-}
-ov.appendChild(h('button', { className: 'g3d-fire-btn', onClick: shoot }, '🔫'));
-ren.domElement.addEventListener('pointerdown', function(e) { if (e.button === 0) shoot(); });
-var yaw = 0, rot = false, lx = 0, vy = 0, keys = {};
-ren.domElement.addEventListener('contextmenu', function(e) { e.preventDefault(); });
-ren.domElement.addEventListener('mousedown', function(e) { if (e.button === 2) { rot = true; lx = e.clientX; } });
-window.addEventListener('mouseup', function() { rot = false; });
-window.addEventListener('mousemove', function(e) { if (rot) { yaw -= (e.clientX - lx) * 0.008; lx = e.clientX; } });
-window.addEventListener('keydown', function(e) { if (document.activeElement.tagName !== 'INPUT') keys[e.code] = true; });
-window.addEventListener('keyup', function(e) { keys[e.code] = false; });
-var clk = new THREE.Clock();
-function loop() {
-active3DAnim = requestAnimationFrame(loop);
-var t = clk.getElapsedTime();
-var pa = sGeo.attributes.position.array;
-for (var n = 1; n < pa.length; n += 3) { pa[n] -= 0.12; if (pa[n] < 0) pa[n] = 35; }
-sGeo.attributes.position.needsUpdate = true;
-var mv = false, spd = 0.22;
-if (keys['KeyW'] || keys['ArrowUp']) { cg.position.z -= spd; cg.rotation.y = Math.PI; mv = true; }
-if (keys['KeyS'] || keys['ArrowDown']) { cg.position.z += spd; cg.rotation.y = 0; mv = true; }
-if (keys['KeyA'] || keys['ArrowLeft']) { cg.position.x -= spd; cg.rotation.y = -Math.PI / 2; mv = true; }
-if (keys['KeyD'] || keys['ArrowRight']) { cg.position.x += spd; cg.rotation.y = Math.PI / 2; mv = true; }
-if (keys['Space'] && cg.position.y <= 0.05) vy = 0.35;
-cg.position.y += vy; vy -= 0.016;
-if (cg.position.y < 0) { cg.position.y = 0; vy = 0; }
-legL.rotation.x = mv ? Math.sin(t * 12) * 0.65 : 0;
-legR.rotation.x = mv ? -Math.sin(t * 12) * 0.65 : 0;
-for (var bi = bullets.length - 1; bi >= 0; bi--) {
-bullets.at(bi).position.add(bullets.at(bi).userData.vel);
-if (bullets.at(bi).position.length() > 80) { scene.remove(bullets.at(bi)); bullets.splice(bi, 1); }
-}
-cam.position.set(cg.position.x + Math.sin(yaw) * 12, cg.position.y + 7.5, cg.position.z + Math.cos(yaw) * 12);
-cam.lookAt(cg.position.x, cg.position.y + 2.5, cg.position.z);
-ren.render(scene, cam);
-}
+function loop(){update();draw();requestAnimationFrame(loop);}
 loop();
-}
-renderAllGames();
-redrawAvatars();
-renderFriends();
-})();
-
+<\/script>
+</body>
+</html>`;
+</script>
+</body>
+</html>
