@@ -1,606 +1,870 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GameVerse – Cộng đồng Game Thủ</title>
-<style>
-  :root {
-    --bg: #0a0e17;
-    --card: rgba(20, 28, 45, 0.85);
-    --neon: #a855f7;
-    --neon2: #22d3ee;
-    --text: #e2e8f0;
-    --muted: #94a3b8;
-    --green: #22c55e;
-    --red: #ef4444;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: 'Segoe UI', system-ui, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
-  /* Tuyết */
-  #snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
-  .flake {
-    position: absolute; background: white; border-radius: 50%;
-    opacity: 0.7; animation: fall linear infinite;
-  }
-  @keyframes fall {
-    to { transform: translateY(100vh) rotate(360deg); }
-  }
-  /* Layout */
-  .app { position: relative; z-index: 1; max-width: 1400px; margin: 0 auto; padding: 12px; }
-  header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 12px 16px; background: var(--card); border-radius: 16px;
-    border: 1px solid rgba(168,85,247,0.3); margin-bottom: 16px;
-    backdrop-filter: blur(12px);
-  }
-  .logo { font-size: 1.6rem; font-weight: 800; background: linear-gradient(90deg, var(--neon), var(--neon2));
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-  .nav { display: flex; gap: 8px; flex-wrap: wrap; }
-  .nav button {
-    background: transparent; border: 1px solid transparent; color: var(--muted);
-    padding: 8px 14px; border-radius: 10px; cursor: pointer; font-weight: 600;
-    transition: 0.2s;
-  }
-  .nav button:hover, .nav button.active {
-    background: rgba(168,85,247,0.2); border-color: var(--neon); color: white;
-  }
-  .user-info { display: flex; align-items: center; gap: 12px; }
-  .pixels { background: #1e293b; padding: 6px 12px; border-radius: 20px; font-weight: 700; color: #fbbf24; }
-  .badge { background: var(--neon); color: white; font-size: 0.7rem; padding: 2px 8px; border-radius: 6px; }
-  /* Pages */
-  .page { display: none; animation: fade 0.3s; }
-  .page.active { display: block; }
-  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-  .card {
-    background: var(--card); border-radius: 16px; border: 1px solid rgba(168,85,247,0.25);
-    padding: 20px; margin-bottom: 16px; backdrop-filter: blur(10px);
-  }
-  h2 { margin-bottom: 12px; color: var(--neon2); }
-  /* Avatar CSS voxel */
-  .avatar-wrap {
-    width: 180px; height: 220px; margin: 0 auto; position: relative;
-    display: flex; align-items: flex-end; justify-content: center;
-  }
-  .avatar {
-    position: relative; width: 80px; height: 160px;
-  }
-  .head {
-    width: 48px; height: 48px; background: var(--skin); border-radius: 8px;
-    position: absolute; top: 0; left: 16px; z-index: 5;
-    box-shadow: inset -4px -4px 0 rgba(0,0,0,0.15);
-  }
-  .hair {
-    position: absolute; top: -8px; left: 12px; width: 56px; height: 28px;
-    background: var(--hair); border-radius: 12px 12px 4px 4px; z-index: 6;
-  }
-  .eyes {
-    position: absolute; top: 18px; left: 10px; width: 28px; height: 8px;
-    display: flex; justify-content: space-between;
-  }
-  .eye { width: 8px; height: 8px; background: #111; border-radius: 50%; }
-  .body {
-    width: 56px; height: 60px; background: var(--shirt); border-radius: 6px;
-    position: absolute; top: 46px; left: 12px; z-index: 4;
-  }
-  .arm {
-    width: 16px; height: 50px; background: var(--skin); border-radius: 6px;
-    position: absolute; top: 48px; z-index: 3;
-  }
-  .arm.l { left: -4px; } .arm.r { right: -4px; }
-  .leg {
-    width: 20px; height: 48px; background: var(--pants); border-radius: 4px;
-    position: absolute; top: 104px; z-index: 2;
-  }
-  .leg.l { left: 16px; } .leg.r { right: 16px; }
-  .shoe {
-    width: 24px; height: 12px; background: #1e293b; border-radius: 4px;
-    position: absolute; bottom: -8px; left: -2px;
-  }
-  /* Skin presets */
-  .skin-gojo .hair { background: #f1f5f9; height: 32px; top: -12px; box-shadow: 0 0 0 2px #e2e8f0; }
-  .skin-gojo .head::after {
-    content: ''; position: absolute; top: 14px; left: -4px; right: -4px; height: 12px;
-    background: #111; border-radius: 4px; z-index: 7;
-  }
-  .skin-yuji .hair { background: #ec4899; }
-  .skin-goku .hair { background: #fbbf24; height: 36px; top: -14px; border-radius: 50% 50% 20% 20%; }
-  .skin-jotaro .hair { background: #1e293b; height: 40px; top: -16px; }
-  /* Grid skins */
-  .skins-grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-    gap: 12px; margin-top: 16px;
-  }
-  .skin-card {
-    background: #1e293b; border-radius: 12px; padding: 12px; text-align: center;
-    border: 2px solid transparent; cursor: pointer; transition: 0.2s;
-  }
-  .skin-card:hover, .skin-card.owned { border-color: var(--neon); }
-  .skin-card.equipped { border-color: var(--green); box-shadow: 0 0 12px rgba(34,197,94,0.4); }
-  .btn {
-    background: linear-gradient(135deg, var(--neon), #7c3aed);
-    color: white; border: none; padding: 10px 18px; border-radius: 10px;
-    font-weight: 700; cursor: pointer; transition: 0.2s;
-  }
-  .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(168,85,247,0.4); }
-  .btn.secondary { background: #334155; }
-  .btn.danger { background: var(--red); }
-  /* Code runner */
-  .editor-area {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
-  }
-  @media (max-width: 900px) { .editor-area { grid-template-columns: 1fr; } }
-  textarea {
-    width: 100%; height: 320px; background: #0f172a; color: #e2e8f0;
-    border: 1px solid #334155; border-radius: 12px; padding: 12px;
-    font-family: ui-monospace, monospace; font-size: 13px; resize: vertical;
-  }
-  .preview-frame {
-    width: 100%; height: 420px; border: 2px solid var(--neon2); border-radius: 12px;
-    background: #111; 
-  }
-  .error-box {
-    background: #450a0a; color: #fecaca; padding: 10px; border-radius: 8px;
-    margin-top: 8px; display: none; font-size: 13px; white-space: pre-wrap;
-  }
-  /* Friends / Admin simple */
-  .list { list-style: none; }
-  .list li {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 12px; background: #1e293b; border-radius: 10px; margin-bottom: 8px;
-  }
-  .online { width: 10px; height: 10px; background: var(--green); border-radius: 50%; display: inline-block; }
-</style>
+  <meta charset="UTF-8" />
+  <title>GameVerse - Play, Create & Admin Control</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; color: #f8fafc; background: #070b1e; overflow: hidden; height: 100vh;
+      display: flex; flex-direction: column;
+    }
+    #starCanvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+    .blur-on #mainWrapper { backdrop-filter: blur(8px); }
+
+    /* TOPBAR */
+    header {
+      position: relative; z-index: 10; height: 60px; padding: 0 20px;
+      background: rgba(11, 16, 40, 0.88); border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; }
+    .brand-icon {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #60a5fa, #3b82f6 60%, #1d4ed8);
+      box-shadow: 0 0 12px rgba(96, 165, 250, 0.7); display: grid; place-items: center; font-size: 15px;
+    }
+    .search-box {
+      flex: 1; max-width: 440px; background: rgba(30, 41, 59, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 20px;
+      padding: 7px 16px; display: flex; align-items: center; gap: 8px;
+    }
+    .search-box input {
+      background: transparent; border: none; color: #fff; outline: none; width: 100%; font-size: 14px;
+    }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .pill {
+      background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .admin-badge {
+      background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(248, 113, 113, 0.5); color: #fca5a5;
+    }
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 50%; background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.25); color: #fff; cursor: pointer;
+      display: grid; place-items: center; position: relative;
+    }
+    .badge-dot {
+      position: absolute; top: -2px; right: -2px; background: #ef4444; color: #fff;
+      font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 10px;
+    }
+
+    /* LAYOUT */
+    #mainWrapper { position: relative; z-index: 5; display: flex; flex: 1; overflow: hidden; }
+    aside {
+      width: 225px; background: rgba(11, 16, 40, 0.78);
+      border-right: 1px solid rgba(148, 163, 184, 0.15);
+      padding: 16px 12px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .nav-list { display: flex; flex-direction: column; gap: 6px; }
+    .nav-item {
+      padding: 10px 14px; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 500;
+      color: #cbd5e1; display: flex; align-items: center; justify-content: space-between; border: 1px solid transparent;
+    }
+    .nav-item:hover { background: rgba(51, 65, 85, 0.45); color: #fff; }
+    .nav-item.active {
+      background: rgba(37, 99, 235, 0.22); border-color: rgba(96, 165, 250, 0.45); color: #fff; font-weight: 600;
+    }
+    .nav-item.admin-nav.active {
+      background: rgba(220, 38, 38, 0.22); border-color: rgba(248, 113, 113, 0.5);
+    }
+    .blur-toggle {
+      background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #cbd5e1; padding: 8px 12px; border-radius: 18px; font-size: 12px; cursor: pointer; text-align: left;
+    }
+
+    /* CONTENT AREA */
+    main { flex: 1; padding: 24px 32px; overflow-y: auto; }
+    .page { display: none; max-width: 1220px; margin: 0 auto; }
+    .page.active { display: block; }
+    h2 { margin: 0 0 16px; font-size: 22px; font-weight: 700; }
+    h3 { margin: 0 0 12px; font-size: 16px; font-weight: 700; color: #e2e8f0; }
+
+    /* CARDS & BUTTONS */
+    .glass-panel {
+      background: rgba(17, 25, 54, 0.74); border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 16px; padding: 20px; margin-bottom: 22px;
+    }
+    .btn {
+      background: #2563eb; color: #fff; border: none; padding: 8px 16px; border-radius: 18px;
+      font-weight: 600; font-size: 13px; cursor: pointer; transition: 0.15s;
+    }
+    .btn:hover { filter: brightness(1.12); }
+    .btn-sm { padding: 5px 11px; font-size: 12px; border-radius: 10px; }
+    .btn-green { background: #22c55e; color: #052e16; }
+    .btn-warn { background: #f59e0b; color: #0f172a; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-dark { background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(148, 163, 184, 0.3); color: #fff; }
+
+    input[type="text"], textarea, select {
+      background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 10px; padding: 9px 12px; color: #fff; outline: none; font-size: 13px;
+    }
+
+    /* HOME HERO */
+    .hero {
+      display: flex; align-items: center; gap: 24px;
+      background: linear-gradient(135deg, rgba(30, 58, 138, 0.55), rgba(15, 23, 42, 0.8));
+    }
+    .avatar-thumb {
+      width: 96px; height: 112px; border-radius: 14px; background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.25); overflow: hidden; flex-shrink: 0;
+    }
+
+    /* GAME GRID */
+    .game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 16px; }
+    .game-card {
+      background: rgba(17, 25, 54, 0.75); border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 14px; overflow: hidden; cursor: pointer; transition: transform 0.15s;
+    }
+    .game-card:hover { transform: translateY(-3px); border-color: #60a5fa; }
+    .game-cover { height: 135px; display: grid; place-items: center; font-size: 42px; font-weight: 800; }
+    .game-info { padding: 12px; }
+    .game-title { font-weight: 700; font-size: 14px; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .game-meta { font-size: 12px; color: #94a3b8; }
+
+    /* AVATAR & SHOP */
+    .avatar-layout { display: grid; grid-template-columns: 320px 1fr; gap: 24px; }
+    #avatarPreviewBox {
+      height: 440px; border-radius: 16px; background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.2); position: relative; overflow: hidden;
+    }
+    .swatch-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 18px; }
+    .swatch { width: 28px; height: 28px; border-radius: 8px; cursor: pointer; border: 2px solid rgba(255,255,255,0.15); }
+    .swatch.selected { border-color: #60a5fa; transform: scale(1.12); box-shadow: 0 0 8px #60a5fa; }
+    .skin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 14px; }
+    .skin-card {
+      background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 14px; padding: 12px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    .skin-card.equipped { border-color: #3b82f6; box-shadow: 0 0 14px rgba(59, 130, 246, 0.35); }
+    .skin-name { font-size: 13px; font-weight: 700; }
+    .skin-btn {
+      width: 100%; padding: 6px; border-radius: 12px; border: none; font-size: 12px; font-weight: 700; cursor: pointer;
+      background: #2563eb; color: #fff;
+    }
+    .skin-btn.owned { background: #334155; color: #e2e8f0; }
+    .skin-btn.active { background: #16a34a; color: #fff; }
+
+    /* CREATE GAME */
+    .template-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 28px; }
+    .template-card {
+      background: rgba(17, 25, 54, 0.65); border: 1px dashed rgba(96, 165, 250, 0.45);
+      border-radius: 14px; padding: 24px 16px; text-align: center; cursor: pointer; transition: 0.15s;
+    }
+    .template-card:hover { background: rgba(30, 58, 138, 0.35); border-style: solid; }
+    .template-plus { font-size: 28px; color: #60a5fa; margin-bottom: 8px; font-weight: 700; }
+
+    /* ADMIN PANEL */
+    .admin-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid rgba(148, 163, 184, 0.15); }
+    th { color: #94a3b8; font-weight: 600; font-size: 12px; text-transform: uppercase; }
+    .status-pill { padding: 3px 8px; border-radius: 10px; font-size: 11px; font-weight: 700; }
+    .st-online { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+    .st-kicked { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .st-banned { background: rgba(239, 68, 68, 0.25); color: #f87171; }
+    .fb-item {
+      background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 12px; padding: 12px; margin-bottom: 10px;
+    }
+
+    /* 3D STUDIO & CUSTOM CODE RUNNER OVERLAY */
+    #studioOverlay, #codeGameOverlay {
+      position: fixed; inset: 0; z-index: 50; background: #0f172a; display: none; flex-direction: column;
+    }
+    #studioToolbar {
+      padding: 10px 16px; background: rgba(15, 23, 42, 0.92); border-bottom: 1px solid #334155;
+      display: flex; gap: 8px; align-items: center; flex-wrap: wrap; z-index: 55;
+    }
+    #studioCanvasWrap { flex: 1; position: relative; overflow: hidden; }
+    #studioHud {
+      position: absolute; bottom: 16px; left: 16px; background: rgba(15, 23, 42, 0.8);
+      padding: 10px 14px; border-radius: 10px; border: 1px solid #334155; font-size: 13px;
+    }
+    #toast {
+      position: fixed; top: 72px; left: 50%; transform: translateX(-50%); z-index: 99;
+      background: #facc15; color: #0f172a; padding: 8px 18px; border-radius: 20px;
+      font-weight: 700; display: none; box-shadow: 0 4px 16px rgba(0,0,0,0.45);
+    }
+  </style>
 </head>
 <body>
-<div id="snow"></div>
+  <canvas id="starCanvas"></canvas>
+  <div id="toast"></div>
 
-<div class="app">
+  <!-- TOP HEADER -->
   <header>
-    <div class="logo">GameVerse</div>
-    <nav class="nav">
-      <button class="active" data-page="home">Trang chủ</button>
-      <button data-page="explore">Khám phá</button>
-      <button data-page="avatar">Avatar</button>
-      <button data-page="shop">Cửa hàng</button>
-      <button data-page="create">Tạo / Chạy Game</button>
-      <button data-page="friends">Bạn bè</button>
-      <button data-page="profile">Hồ sơ</button>
-      <button data-page="admin">Admin</button>
-    </nav>
-    <div class="user-info">
-      <span class="pixels">🪙 <span id="pixelCount">1250</span> Pixels</span>
-      <span>Stak <span class="badge">SUPER ADMIN</span></span>
+    <div class="brand">
+      <div class="brand-icon">🪐</div>
+      <span>GameVerse</span>
+    </div>
+    <div class="search-box">
+      <span>🔍</span>
+      <input id="searchInput" type="text" placeholder="Search games on GameVerse..." oninput="renderGames()" />
+    </div>
+    <div class="top-actions">
+      <div class="pill">⬡ <span id="pixelBalance">560</span></div>
+      <div class="pill admin-badge">🛡 Admin: <span id="playerName">Stark</span></div>
+      <button class="icon-btn" title="Gửi Feedback tới Admin" onclick="switchTab('feedback')">💬</button>
+      <button class="icon-btn" title="Nhận quà Pixels hằng ngày" onclick="claimDaily()">🎁</button>
     </div>
   </header>
 
-  <!-- HOME -->
-  <section id="home" class="page active">
-    <div class="card" style="display:flex; gap:24px; align-items:center; flex-wrap:wrap;">
-      <div class="avatar-wrap">
-        <div class="avatar" id="homeAvatar">
-          <div class="hair"></div>
-          <div class="head"><div class="eyes"><div class="eye"></div><div class="eye"></div></div></div>
-          <div class="body"></div>
-          <div class="arm l"></div><div class="arm r"></div>
-          <div class="leg l"><div class="shoe"></div></div>
-          <div class="leg r"><div class="shoe"></div></div>
+  <div id="mainWrapper">
+    <!-- SIDEBAR -->
+    <aside>
+      <div class="nav-list">
+        <div class="nav-item active" data-tab="home" onclick="switchTab('home')"><span>🏠 Home</span></div>
+        <div class="nav-item" data-tab="explore" onclick="switchTab('explore')"><span>🧭 Explore</span></div>
+        <div class="nav-item" data-tab="avatar" onclick="switchTab('avatar')"><span>🧍 Avatar</span></div>
+        <div class="nav-item" data-tab="create" onclick="switchTab('create')"><span>🔨 Create game</span></div>
+        <div class="nav-item" data-tab="shop" onclick="switchTab('shop')"><span>🛍 Shop</span></div>
+        <div class="nav-item" data-tab="friends" onclick="switchTab('friends')"><span>👥 Friends</span></div>
+        <div class="nav-item" data-tab="feedback" onclick="switchTab('feedback')"><span>📨 Feedback</span></div>
+        <div class="nav-item admin-nav" data-tab="admin" onclick="switchTab('admin')">
+          <span>🛡 Admin</span>
+          <span id="fbUnreadBadge" class="badge-dot" style="position:static">2</span>
         </div>
       </div>
-      <div>
-        <h2>Chào mừng trở lại, Stak!</h2>
-        <p style="color:var(--muted); margin-bottom:16px;">Sẵn sàng chơi và tạo game hôm nay?</p>
-        <button class="btn" onclick="showPage('create')">Chơi / Tạo Game</button>
-        <button class="btn secondary" onclick="showPage('avatar')" style="margin-left:8px;">Tùy chỉnh Avatar</button>
-        <button class="btn secondary" onclick="claimDaily()" style="margin-left:8px;">Nhận Pixels hàng ngày</button>
-      </div>
-    </div>
-    <div class="card">
-      <h2>Tin tức & Cập nhật</h2>
-      <p>• GameVerse v19 – Sửa triệt để lỗi xanh màn hình khi chạy code game.</p>
-      <p>• Hệ thống Avatar + Skin đã ổn định hơn.</p>
-      <p>• Chỉ tài khoản Stak (bạn) là SUPER ADMIN.</p>
-    </div>
-  </section>
+      <button class="blur-toggle" id="blurBtn" onclick="toggleBlur()">◼ Blur background: Off</button>
+    </aside>
 
-  <!-- EXPLORE -->
-  <section id="explore" class="page">
-    <div class="card">
-      <h2>Khám phá Game</h2>
-      <input type="text" id="searchGame" placeholder="Tìm game..." style="width:100%;padding:12px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:white;margin-bottom:16px;">
-      <div id="gameList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;"></div>
-    </div>
-  </section>
-
-  <!-- AVATAR -->
-  <section id="avatar" class="page">
-    <div class="card">
-      <h2>Chỉnh sửa Avatar</h2>
-      <div style="display:flex; gap:32px; flex-wrap:wrap; align-items:flex-start;">
-        <div class="avatar-wrap" style="width:220px;height:260px;">
-          <div class="avatar" id="editAvatar" style="transform:scale(1.3);">
-            <div class="hair"></div>
-            <div class="head"><div class="eyes"><div class="eye"></div><div class="eye"></div></div></div>
-            <div class="body"></div>
-            <div class="arm l"></div><div class="arm r"></div>
-            <div class="leg l"><div class="shoe"></div></div>
-            <div class="leg r"><div class="shoe"></div></div>
+    <!-- MAIN CONTENT -->
+    <main>
+      <!-- HOME -->
+      <section id="tab-home" class="page active">
+        <div class="glass-panel hero">
+          <div class="avatar-thumb" id="heroThumb"></div>
+          <div>
+            <h2 style="margin-bottom:6px">Hello, Stark!</h2>
+            <p style="margin:0 0 14px; color:#cbd5e1; font-size:14px">
+              You have <b id="heroPixels">560</b> Pixels. Pick a game to play, create your world, or manage players in Admin.
+            </p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap">
+              <button class="btn btn-green" onclick="launchTemplate('obby', 'play')">Play now</button>
+              <button class="btn btn-dark" onclick="switchTab('avatar')">Customize avatar</button>
+              <button class="btn btn-danger" onclick="switchTab('admin')">Open Admin Panel</button>
+            </div>
           </div>
         </div>
-        <div>
-          <p>Màu da</p>
-          <div style="display:flex;gap:8px;margin:8px 0 16px;">
-            <button class="btn secondary" onclick="setColor('skin','#fcd5b5')">Sáng</button>
-            <button class="btn secondary" onclick="setColor('skin','#e0ac69')">Vàng</button>
-            <button class="btn secondary" onclick="setColor('skin','#8d5524')">Nâu</button>
+        <h2>Popular on GameVerse</h2>
+        <div class="game-grid" id="homeGamesGrid"></div>
+      </section>
+
+      <!-- EXPLORE -->
+      <section id="tab-explore" class="page">
+        <h2>Discover games</h2>
+        <div class="game-grid" id="exploreGamesGrid"></div>
+      </section>
+
+      <!-- AVATAR -->
+      <section id="tab-avatar" class="page">
+        <div class="avatar-layout">
+          <div id="avatarPreviewBox"></div>
+          <div class="glass-panel" style="margin:0">
+            <div style="font-size:12px; font-weight:700; color:#94a3b8">SKIN COLOR</div>
+            <div class="swatch-row" id="skinSwatches"></div>
+            <div style="font-size:12px; font-weight:700; color:#94a3b8">SHIRT</div>
+            <div class="swatch-row" id="shirtSwatches"></div>
+            <div style="font-size:12px; font-weight:700; color:#94a3b8">PANTS</div>
+            <div class="swatch-row" id="pantsSwatches"></div>
+            <div style="font-size:12px; font-weight:700; color:#94a3b8">SKIN</div>
+            <div style="font-size:12px; color:#94a3b8; margin:4px 0 12px">A skin replaces your body colors and outfit.</div>
+            <div class="skin-grid" id="avatarSkinGrid"></div>
           </div>
-          <p>Áo</p>
-          <div style="display:flex;gap:8px;margin:8px 0 16px;">
-            <button class="btn secondary" onclick="setColor('shirt','#3b82f6')">Xanh</button>
-            <button class="btn secondary" onclick="setColor('shirt','#111')">Đen</button>
-            <button class="btn secondary" onclick="setColor('shirt','#ef4444')">Đỏ</button>
+        </div>
+      </section>
+
+      <!-- CREATE GAME -->
+      <section id="tab-create" class="page">
+        <h2>Start a new game</h2>
+        <div class="template-grid">
+          <div class="template-card" onclick="launchTemplate('baseplate', 'build')">
+            <div class="template-plus">+</div>
+            <div style="font-weight:700; color:#60a5fa">Baseplate</div>
+            <div style="font-size:12px; color:#94a3b8; margin-top:4px">Wide flat ground, build freely</div>
           </div>
-          <p>Quần</p>
-          <div style="display:flex;gap:8px;margin:8px 0 16px;">
-            <button class="btn secondary" onclick="setColor('pants','#1e40af')">Xanh đậm</button>
-            <button class="btn secondary" onclick="setColor('pants','#374151')">Xám</button>
+          <div class="template-card" onclick="launchTemplate('obby', 'build')">
+            <div class="template-plus">+</div>
+            <div style="font-weight:700; color:#60a5fa">Obby</div>
+            <div style="font-size:12px; color:#94a3b8; margin-top:4px">Template with lava, checkpoints, jump pads</div>
           </div>
-          <button class="btn" onclick="saveAvatar()">Lưu Avatar</button>
-        </div>
-      </div>
-      <h3 style="margin-top:24px;">Skin</h3>
-      <div class="skins-grid" id="skinsGrid"></div>
-    </div>
-  </section>
-
-  <!-- SHOP -->
-  <section id="shop" class="page">
-    <div class="card">
-      <h2>Cửa hàng Skin</h2>
-      <div class="skins-grid" id="shopGrid"></div>
-    </div>
-  </section>
-
-  <!-- CREATE / RUN GAME -->
-  <section id="create" class="page">
-    <div class="card">
-      <h2>Tạo / Chạy Game (HTML)</h2>
-      <p style="color:var(--muted); margin-bottom:12px;">
-        Dán nguyên code HTML (có &lt;style&gt; và &lt;script&gt;) vào đây. Game sẽ chạy trong iframe độc lập → không làm xanh trang GameVerse.
-      </p>
-      <div class="editor-area">
-        <div>
-          <textarea id="codeInput" placeholder="Dán code HTML game vào đây..."></textarea>
-          <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn" onclick="runGame()">▶ Chạy</button>
-            <button class="btn secondary" onclick="stopGame()">⏹ Dừng</button>
-            <button class="btn secondary" onclick="runGame()">↻ Chạy lại</button>
-            <button class="btn secondary" onclick="fullscreenPreview()">⛶ Toàn màn hình</button>
+          <div class="template-card" onclick="launchTemplate('yard', 'build')">
+            <div class="template-plus">+</div>
+            <div style="font-weight:700; color:#60a5fa">Small yard</div>
+            <div style="font-size:12px; color:#94a3b8; margin-top:4px">A small area to begin</div>
           </div>
-          <div class="error-box" id="errorBox"></div>
+          <div class="template-card" onclick="launchTemplate('island', 'build')">
+            <div class="template-plus">+</div>
+            <div style="font-weight:700; color:#60a5fa">Island</div>
+            <div style="font-size:12px; color:#94a3b8; margin-top:4px">Island with colorful stairs</div>
+          </div>
+          <div class="template-card" onclick="document.getElementById('importFile').click()">
+            <div class="template-plus">⬆</div>
+            <div style="font-weight:700; color:#60a5fa">Import game file</div>
+            <div style="font-size:12px; color:#94a3b8; margin-top:4px">Upload a .json or .html file</div>
+            <input type="file" id="importFile" accept=".json,.html" style="display:none" onchange="importGameFile(event)" />
+          </div>
         </div>
-        <div>
-          <iframe id="preview" class="preview-frame" sandbox="allow-scripts allow-same-origin"></iframe>
+        <h2>My games</h2>
+        <div class="glass-panel" id="myGamesContainer" style="text-align:center; color:#94a3b8; font-size:14px">
+          No games yet. Pick a template above!
         </div>
-      </div>
-    </div>
-  </section>
+      </section>
 
-  <!-- FRIENDS -->
-  <section id="friends" class="page">
-    <div class="card">
-      <h2>Bạn bè</h2>
-      <ul class="list">
-        <li>
-          <div><span class="online"></span> Stak (Bạn) – SUPER ADMIN</div>
-          <span style="color:var(--muted)">Online</span>
-        </li>
-      </ul>
-      <p style="color:var(--muted); margin-top:12px;">Hiện chỉ có bạn. Không có người chơi giả.</p>
-    </div>
-  </section>
-
-  <!-- PROFILE -->
-  <section id="profile" class="page">
-    <div class="card">
-      <h2>Hồ sơ – Stak</h2>
-      <p>Vai trò: <strong>SUPER ADMIN</strong></p>
-      <p>Pixels: <span id="profilePixels">1250</span></p>
-      <p>Skin đang dùng: <span id="profileSkin">Mặc định</span></p>
-      <div class="avatar-wrap" style="margin-top:16px;">
-        <div class="avatar" id="profileAvatar">
-          <div class="hair"></div>
-          <div class="head"><div class="eyes"><div class="eye"></div><div class="eye"></div></div></div>
-          <div class="body"></div>
-          <div class="arm l"></div><div class="arm r"></div>
-          <div class="leg l"><div class="shoe"></div></div>
-          <div class="leg r"><div class="shoe"></div></div>
+      <!-- SHOP -->
+      <section id="tab-shop" class="page">
+        <h2>Shop</h2>
+        <div class="glass-panel" style="display:flex; justify-content:space-between; align-items:center">
+          <div>
+            <div style="font-weight:700; font-size:15px">Số dư: <span id="shopPixels">560</span> Pixels</div>
+            <div style="font-size:12px; color:#94a3b8; margin-top:4px">Claim daily gifts for more Pixels.</div>
+          </div>
+          <button class="btn btn-dark" id="dailyBtn" onclick="claimDaily()">🎁 Claim daily gift (+200)</button>
         </div>
-      </div>
+        <div class="skin-grid" id="shopSkinGrid"></div>
+      </section>
+
+      <!-- FRIENDS -->
+      <section id="tab-friends" class="page">
+        <h2>Friends</h2>
+        <div class="glass-panel">
+          <div style="display:flex; gap:12px">
+            <input id="friendInput" type="text" style="flex:1" placeholder="Enter a player name to add" />
+            <button class="btn" onclick="addFriend()">Add friend</button>
+          </div>
+          <div id="friendsList" style="text-align:center; color:#94a3b8; font-size:13px; margin-top:24px">
+            No friends yet. Enter a player name above to add one.
+          </div>
+        </div>
+      </section>
+
+      <!-- FEEDBACK (NGƯỜI CHƠI GỬI THẲNG TỚI ADMIN) -->
+      <section id="tab-feedback" class="page">
+        <h2>Send Feedback to Admin (Stark)</h2>
+        <div class="glass-panel" style="max-width:640px">
+          <p style="margin:0 0 14px; font-size:13px; color:#cbd5e1">
+            Góp ý tính năng mới, báo lỗi game hoặc báo cáo người chơi vi phạm — tin nhắn sẽ được gửi trực tiếp vào hộp thư <b>Admin</b>.
+          </p>
+          <div style="display:flex; flex-direction:column; gap:12px">
+            <input id="fbSender" type="text" placeholder="Tên người chơi của bạn (VD: NovaPlayer)" />
+            <select id="fbCategory">
+              <option value="Góp ý tính năng">💡 Góp ý tính năng / Skin mới</option>
+              <option value="Báo lỗi game">🐞 Báo lỗi game / Map</option>
+              <option value="Tố cáo người chơi">🚨 Tố cáo người chơi gian lận</option>
+            </select>
+            <textarea id="fbContent" rows="4" placeholder="Nhập nội dung phản hồi chi tiết gửi tới Admin..."></textarea>
+            <button class="btn btn-green" onclick="submitFeedback()">📨 Gửi thẳng tới Admin</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN PANEL -->
+      <section id="tab-admin" class="page">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px">
+          <h2 style="margin:0">🛡 GameVerse Admin Control Center</h2>
+          <span class="pill admin-badge">Quyền hạn: Super Admin (Stark)</span>
+        </div>
+
+        <div class="admin-grid">
+          <!-- CỘT TRÁI: TÌM KIẾM & QUẢN LÝ NGƯỜI CHƠI -->
+          <div>
+            <div class="glass-panel">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px; flex-wrap:wrap">
+                <h3 style="margin:0">👥 Giám sát toàn bộ người chơi (<span id="playerCount">0</span>)</h3>
+                <input id="adminPlayerSearch" type="text" style="width:240px"
+                  placeholder="Tìm tên, hoạt động, skin..." oninput="renderAdminPlayers()" />
+              </div>
+              <div style="overflow-x:auto">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Người chơi</th>
+                      <th>Đang làm gì</th>
+                      <th>Skin</th>
+                      <th>Trạng thái</th>
+                      <th>Hành động</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adminPlayersTable"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- CẬP NHẬT / ĐƯA CODE GAME MỚI VÀO HỆ THỐNG -->
+            <div class="glass-panel">
+              <h3>🚀 Cập nhật & Đưa code game mới lên GameVerse</h3>
+              <p style="margin:0 0 12px; font-size:12px; color:#94a3b8">
+                Dán mã nguồn HTML/JS hoàn chỉnh hoặc tải file game lên để xuất bản ngay ra trang chủ <b>Home & Explore</b> cho toàn bộ người chơi.
+              </p>
+              <div style="display:flex; gap:10px; margin-bottom:10px; flex-wrap:wrap">
+                <input id="newGameTitle" type="text" style="flex:1" placeholder="Tên game mới (VD: Galaxy Parkour 3D)" />
+                <input id="newGameIcon" type="text" style="width:80px; text-align:center" value="🚀" placeholder="Icon" />
+                <input type="file" id="adminCodeFile" accept=".html,.js,.txt" style="display:none" onchange="loadAdminCodeFile(event)" />
+                <button class="btn btn-dark" onclick="document.getElementById('adminCodeFile').click()">📂 Nạp file code</button>
+              </div>
+              <textarea id="newGameCode" rows="6" style="width:100%; font-family:monospace; color:#a5f3fc; margin-bottom:10px"
+                placeholder="Dán code HTML/Three.js/Canvas của game mới tại đây..."></textarea>
+              <div style="display:flex; gap:10px">
+                <button class="btn btn-green" onclick="publishAdminGame()">⬆ Xuất bản lên GameVerse</button>
+                <button class="btn btn-dark" onclick="fillSampleUpdateCode()">✨ Điền mẫu code mini-game</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- CỘT PHẢI: HỘP THƯ FEEDBACK GỬI THẲNG TỚI ADMIN -->
+          <div>
+            <div class="glass-panel">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px">
+                <h3 style="margin:0">📬 Feedback gửi thẳng tới bạn</h3>
+                <button class="btn btn-dark btn-sm" onclick="clearReadFeedback()">Đánh dấu đã đọc</button>
+              </div>
+              <div id="adminFeedbackList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 3D STUDIO & PLAYER OVERLAY -->
+  <div id="studioOverlay">
+    <div id="studioToolbar">
+      <button class="btn btn-dark" onclick="closeStudio()">⬅ Thoát về GameVerse</button>
+      <button id="btnModeBuild" class="btn" onclick="setStudioMode('build')">🛠 Xây Map</button>
+      <button id="btnModePlay" class="btn btn-green" onclick="setStudioMode('play')">▶ Chơi Thử</button>
+      <select id="blockType">
+        <option value="solid">Khối Thường</option>
+        <option value="lava">Khối Dung Nham</option>
+        <option value="jump">Bệ Nhảy Cao (Jump Pad)</option>
+        <option value="goal">Cúp Đích Đến</option>
+      </select>
+      <input type="color" id="blockColor" value="#38bdf8" style="height:34px; width:42px; border:none; background:none; cursor:pointer" />
+      <button class="btn btn-dark" onclick="undoBlock()">↩ Hoàn tác</button>
+      <button class="btn btn-dark" onclick="saveToMyGames()">💾 Lưu vào My Games</button>
+      <button class="btn btn-dark" onclick="exportMapJson()">⬇ Xuất .json</button>
     </div>
-  </section>
-
-  <!-- ADMIN -->
-  <section id="admin" class="page">
-    <div class="card">
-      <h2>Bảng điều khiển SUPER ADMIN</h2>
-      <p>Bạn là chủ sở hữu. Các chức năng thật (ban, kick, quản lý user) cần backend + database.</p>
-      <ul class="list" style="margin-top:16px;">
-        <li>Xem danh sách người chơi (demo – chỉ có bạn)</li>
-        <li>Ban / Kick / Cấp Pixels (demo UI)</li>
-        <li>Quản lý game do người chơi tạo</li>
-        <li>Nhật ký hoạt động</li>
-      </ul>
-      <button class="btn danger" style="margin-top:12px;" onclick="alert('Chức năng ban cần server thật.')">Ban người chơi (demo)</button>
+    <div id="studioCanvasWrap">
+      <div id="studioHud"></div>
     </div>
-  </section>
-</div>
+  </div>
 
-<script>
-// ===== State =====
-const state = JSON.parse(localStorage.getItem('gameverse') || '{}');
-state.pixels = state.pixels ?? 1250;
-state.owned = state.owned || ['default'];
-state.equipped = state.equipped || 'default';
-state.colors = state.colors || { skin: '#fcd5b5', shirt: '#3b82f6', pants: '#1e40af', hair: '#3f2a1d' };
-state.daily = state.daily || 0;
+  <!-- OVERLAY CHẠY GAME CODE DO ADMIN ĐƯA LÊN -->
+  <div id="codeGameOverlay">
+    <div id="studioToolbar">
+      <button class="btn btn-dark" onclick="closeCodeGame()">⬅ Thoát về GameVerse</button>
+      <strong id="codeGameHeader" style="margin-left:8px">GameVerse Custom Game</strong>
+    </div>
+    <iframe id="codeGameFrame" style="flex:1; width:100%; border:none; background:#000" sandbox="allow-scripts allow-pointer-lock"></iframe>
+  </div>
 
-const skins = [
-  { id: 'default', name: 'Mặc định', price: 0, hair: '#3f2a1d' },
-  { id: 'gojo', name: 'Gojo (tóc trắng + bịt mắt)', price: 450, hair: '#f1f5f9', class: 'skin-gojo' },
-  { id: 'yuji', name: 'Yuji (tóc hồng)', price: 450, hair: '#ec4899', class: 'skin-yuji' },
-  { id: 'goku', name: 'Goku Super Saiyan', price: 750, hair: '#fbbf24', class: 'skin-goku' },
-  { id: 'jotaro', name: 'Jotaro', price: 700, hair: '#1e293b', class: 'skin-jotaro' },
-];
+  <script src="https://cloudflare.com"></script>
+  <script>
+    // ================= 1. NỀN VŨ TRỤ SAO BĂNG =================
+    const starCanvas = document.getElementById('starCanvas');
+    const sCtx = starCanvas.getContext('2d');
+    let stars = [], meteors = [];
+    function initStars() {
+      starCanvas.width = innerWidth; starCanvas.height = innerHeight;
+      stars = Array.from({ length: 160 }, () => ({
+        x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: Math.random() * 1.6 + 0.4
+      }));
+    }
+    window.addEventListener('resize', initStars);
+    initStars();
 
-const demoGames = [
-  { title: 'Neon Runner', plays: 1240 },
-  { title: 'Pixel Arena', plays: 890 },
-  { title: 'Space Jump', plays: 2100 },
-  { title: 'Cyber Puzzle', plays: 560 },
-];
+    function drawSpace() {
+      const grad = sCtx.createLinearGradient(0, 0, innerWidth, innerHeight);
+      grad.addColorStop(0, '#070b1e'); grad.addColorStop(0.5, '#0f173a'); grad.addColorStop(1, '#131d47');
+      sCtx.fillStyle = grad; sCtx.fillRect(0, 0, innerWidth, innerHeight);
+      stars.forEach(s => {
+        sCtx.fillStyle = `rgba(255,255,255,${0.4 + Math.sin(Date.now() * 0.002 + s.x) * 0.4})`;
+        sCtx.beginPath(); sCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2); sCtx.fill();
+      });
+      if (Math.random() < 0.015) meteors.push({ x: Math.random() * innerWidth, y: 0, len: 110, sp: 8 });
+      meteors.forEach((m, i) => {
+        m.x -= m.sp; m.y += m.sp * 0.7;
+        const g = sCtx.createLinearGradient(m.x, m.y, m.x + m.len, m.y - m.len * 0.7);
+        g.addColorStop(0, 'rgba(147,197,253,0.9)'); g.addColorStop(1, 'rgba(147,197,253,0)');
+        sCtx.strokeStyle = g; sCtx.lineWidth = 1.5;
+        sCtx.beginPath(); sCtx.moveTo(m.x, m.y); sCtx.lineTo(m.x + m.len, m.y - m.len * 0.7); sCtx.stroke();
+        if (m.y > innerHeight) meteors.splice(i, 1);
+      });
+      requestAnimationFrame(drawSpace);
+    }
+    drawSpace();
 
-// ===== UI helpers =====
-function showPage(id) {
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  document.querySelectorAll('.nav button').forEach(b => {
-    b.classList.toggle('active', b.dataset.page === id);
-  });
-  if (id === 'avatar' || id === 'shop' || id === 'home' || id === 'profile') renderAvatars();
-  if (id === 'explore') renderGames();
-  if (id === 'shop' || id === 'avatar') renderSkins();
-}
+    // ================= 2. DỮ LIỆU SKIN, NGƯỜI CHƠI, GAME & FEEDBACK =================
+    const SKINS = [
+      { id: 'default', name: 'No skin', price: 0, head: '#f3d2b3', torso: '#ec4899', limbs: '#1e293b', arms: '#f3d2b3', icon: '🧍' },
+      { id: 'frog', name: 'Frog', price: 150, head: '#22c55e', torso: '#16a34a', limbs: '#15803d', arms: '#22c55e', icon: '🐸' },
+      { id: 'panda', name: 'Panda', price: 180, head: '#ffffff', torso: '#1e293b', limbs: '#0f172a', arms: '#1e293b', icon: '🐼' },
+      { id: 'snowman', name: 'Snowman', price: 180, head: '#f8fafc', torso: '#e2e8f0', limbs: '#cbd5e1', arms: '#78350f', hat: 'tophat', icon: '⛄' },
+      { id: 'zombie', name: 'Zombie', price: 200, head: '#65a30d', torso: '#0284c7', limbs: '#4c1d95', arms: '#65a30d', icon: '🧟' },
+      { id: 'skeleton', name: 'Skeleton', price: 220, head: '#e2e8f0', torso: '#334155', limbs: '#cbd5e1', arms: '#e2e8f0', icon: '💀' },
+      { id: 'dinosaur', name: 'Dinosaur', price: 250, head: '#16a34a', torso: '#15803d', limbs: '#166534', arms: '#22c55e', icon: '🦖' },
+      { id: 'alien', name: 'Alien', price: 250, head: '#4ade80', torso: '#312e81', limbs: '#1e1b4b', arms: '#4ade80', icon: '👽' },
+      { id: 'ninja', name: 'Shadow ninja', price: 280, head: '#18181b', torso: '#09090b', limbs: '#18181b', arms: '#27272a', icon: '🥷' },
+      { id: 'santa', name: 'Santa', price: 280, head: '#fed7aa', torso: '#dc2626', limbs: '#b91c1c', arms: '#dc2626', hat: 'santa', icon: '🎅' },
+      { id: 'vampire', name: 'Vampire', price: 300, head: '#e2e8f0', torso: '#18181b', limbs: '#09090b', arms: '#991b1b', hat: 'crown_dark', icon: '🧛' },
+      { id: 'robot', name: 'Battle robot', price: 350, head: '#64748b', torso: '#475569', limbs: '#334155', arms: '#94a3b8', icon: '🤖' },
+      { id: 'samurai', name: 'Samurai', price: 380, head: '#fed7aa', torso: '#991b1b', limbs: '#1e293b', arms: '#b91c1c', icon: '⚔️' },
+      { id: 'knight', name: 'Silver knight', price: 380, head: '#cbd5e1', torso: '#94a3b8', limbs: '#64748b', arms: '#cbd5e1', icon: '🛡️' },
+      { id: 'ice', name: 'Ice warrior', price: 400, head: '#bae6fd', torso: '#38bdf8', limbs: '#0284c7', arms: '#7dd3fc', hat: 'crown', icon: '❄️' },
+      { id: 'lava', name: 'Lava beast', price: 400, head: '#ea580c', torso: '#7c2d12', limbs: '#431407', arms: '#f97316', icon: '🔥' },
+      { id: 'cyber', name: 'Neon cyber', price: 450, head: '#0f172a', torso: '#06b6d4', limbs: '#ec4899', arms: '#3b82f6', hat: 'visor', icon: '🕶️' },
+      { id: 'royalty', name: 'Royalty', price: 500, head: '#fde68a', torso: '#6d28d9', limbs: '#4c1d95', arms: '#7c3aed', hat: 'crown', icon: '👑' },
+      { id: 'galaxy', name: 'Galaxy', price: 550, head: '#312e81', torso: '#4f46e5', limbs: '#1e1b4b', arms: '#818cf8', icon: '🌌' },
+      { id: 'gold', name: 'Solid gold', price: 600, head: '#facc15', torso: '#eab308', limbs: '#ca8a04', arms: '#fde047', hat: 'crown', icon: '🏆' },
+      { id: 'diamond', name: 'Diamond', price: 700, head: '#67e8f9', torso: '#22d3ee', limbs: '#06b6d4', arms: '#a5f3fc', hat: 'crown', icon: '💎' },
+      { id: 'astronaut', name: 'Astronaut', price: 750, head: '#f8fafc', torso: '#f1f5f9', limbs: '#cbd5e1', arms: '#e2e8f0', hat: 'visor', icon: '👨‍🚀' },
+      { id: 'wizard', name: 'Wizard', price: 800, head: '#fed7aa', torso: '#4338ca', limbs: '#312e81', arms: '#4f46e5', hat: 'wizard', icon: '🧙' }
+    ];
 
-document.querySelectorAll('.nav button').forEach(btn => {
-  btn.addEventListener('click', () => showPage(btn.dataset.page));
-});
+    const PALETTE = [
+      '#facc15','#f3d2b3','#fdba74','#ea580c','#a16207','#713f12','#bae6fd','#bef264',
+      '#ef4444','#f97316','#eab308','#22c55e','#14b8a6','#38bdf8','#3b82f6','#6366f1',
+      '#a855f7','#ec4899','#ffffff','#cbd5e1','#94a3b8','#475569','#1e293b','#0f172a'
+    ];
 
-function save() {
-  localStorage.setItem('gameverse', JSON.stringify(state));
-  document.getElementById('pixelCount').textContent = state.pixels;
-  document.getElementById('profilePixels').textContent = state.pixels;
-}
+    let gamesList = [
+      { id: 'g1', title: 'GameVerse Sky Obby', players: 42, color: 'linear-gradient(135deg,#38bdf8,#6366f1)', icon: '☁️', tpl: 'obby' },
+      { id: 'g2', title: 'Cosmic Island', players: 29, color: 'linear-gradient(135deg,#34d399,#059669)', icon: '🏝️', tpl: 'island' },
+      { id: 'g3', title: 'Sandbox Builder', players: 18, color: 'linear-gradient(135deg,#f472b6,#db2777)', icon: '🧱', tpl: 'baseplate' },
+      { id: 'g4', title: 'Star Courtyard', players: 14, color: 'linear-gradient(135deg,#fbbf24,#d97706)', icon: '✨', tpl: 'yard' }
+    ];
 
-// ===== Avatar =====
-function applyAvatar(el) {
-  if (!el) return;
-  el.style.setProperty('--skin', state.colors.skin);
-  el.style.setProperty('--shirt', state.colors.shirt);
-  el.style.setProperty('--pants', state.colors.pants);
-  el.style.setProperty('--hair', state.colors.hair);
-  el.className = 'avatar';
-  const skin = skins.find(s => s.id === state.equipped);
-  if (skin?.class) el.classList.add(skin.class);
-}
+    let playersDirectory = [
+      { id: 'p1', name: 'Stark', activity: 'Đang quản trị hệ thống (Admin)', skin: 'No skin', pixels: 560, status: 'online', isSelf: true },
+      { id: 'p2', name: 'AstroKid99', activity: 'Đang chơi GameVerse Sky Obby', skin: 'Astronaut', pixels: 410, status: 'online' },
+      { id: 'p3', name: 'NinjaViet', activity: 'Đang xây map trong Create Game', skin: 'Shadow ninja', pixels: 280, status: 'online' },
+      { id: 'p4', name: 'DragonKing', activity: 'Đang xem vật phẩm tại Shop', skin: 'Lava beast', pixels: 920, status: 'online' },
+      { id: 'p5', name: 'CyberGirl', activity: 'Đang chơi Cosmic Island', skin: 'Neon cyber', pixels: 640, status: 'online' },
+      { id: 'p6', name: 'ToxicSpammer', activity: 'Ngoài sảnh chờ', skin: 'Zombie', pixels: 50, status: 'banned' }
+    ];
 
-function renderAvatars() {
-  ['homeAvatar', 'editAvatar', 'profileAvatar'].forEach(id => applyAvatar(document.getElementById(id)));
-  const skin = skins.find(s => s.id === state.equipped);
-  document.getElementById('profileSkin').textContent = skin?.name || 'Mặc định';
-}
+    let feedbacks = [
+      { id: 1, sender: 'AstroKid99', category: 'Góp ý tính năng', text: 'Admin Stark ơi thêm map nhảy trên mặt trăng với trọng lực thấp đi ạ!', time: '5 phút trước', unread: true },
+      { id: 2, sender: 'CyberGirl', category: 'Báo lỗi game', text: 'Bệ nhảy xanh ở màn Sky Obby nhảy rất mượt, mong có thêm checkpoint.', time: '18 phút trước', unread: true }
+    ];
 
-function setColor(part, color) {
-  state.colors[part] = color;
-  if (part === 'hair') {} // already handled
-  renderAvatars();
-  save();
-}
-
-function saveAvatar() {
-  save();
-  alert('Đã lưu Avatar!');
-}
-
-function renderSkins() {
-  const grid = document.getElementById('skinsGrid');
-  const shop = document.getElementById('shopGrid');
-  const html = skins.map(s => {
-    const owned = state.owned.includes(s.id);
-    const equipped = state.equipped === s.id;
-    return `
-      <div class="skin-card ${owned ? 'owned' : ''} ${equipped ? 'equipped' : ''}" onclick="selectSkin('${s.id}')">
-        <div style="font-size:2rem;">👤</div>
-        <div style="font-weight:700;margin:6px 0;">${s.name}</div>
-        <div style="color:#fbbf24;">${s.price ? s.price + ' Pixels' : 'Miễn phí'}</div>
-        <div style="margin-top:8px;font-size:0.8rem;">${equipped ? 'Đang dùng' : owned ? 'Sở hữu' : 'Chưa mua'}</div>
-      </div>`;
-  }).join('');
-  if (grid) grid.innerHTML = html;
-  if (shop) shop.innerHTML = html;
-}
-
-function selectSkin(id) {
-  const s = skins.find(x => x.id === id);
-  if (!s) return;
-  if (!state.owned.includes(id)) {
-    if (state.pixels < s.price) return alert('Không đủ Pixels!');
-    if (!confirm(`Mua ${s.name} với ${s.price} Pixels?`)) return;
-    state.pixels -= s.price;
-    state.owned.push(id);
-  }
-  state.equipped = id;
-  state.colors.hair = s.hair || state.colors.hair;
-  save();
-  renderAvatars();
-  renderSkins();
-}
-
-function claimDaily() {
-  const today = new Date().toDateString();
-  if (state.daily === today) return alert('Hôm nay đã nhận rồi!');
-  state.pixels += 100;
-  state.daily = today;
-  save();
-  alert('+100 Pixels!');
-}
-
-// ===== Games list =====
-function renderGames() {
-  const q = (document.getElementById('searchGame')?.value || '').toLowerCase();
-  const list = demoGames.filter(g => g.title.toLowerCase().includes(q));
-  document.getElementById('gameList').innerHTML = list.map(g => `
-    <div class="card" style="padding:16px;">
-      <strong>${g.title}</strong>
-      <div style="color:var(--muted);font-size:0.9rem;">${g.plays} lượt chơi</div>
-      <button class="btn" style="margin-top:10px;width:100%;" onclick="alert('Demo – game thật cần upload riêng')">Chơi</button>
-    </div>`).join('') || '<p>Không tìm thấy</p>';
-}
-document.getElementById('searchGame')?.addEventListener('input', renderGames);
-
-// ===== Game Runner (quan trọng – chống xanh màn hình) =====
-function runGame() {
-  const code = document.getElementById('codeInput').value.trim();
-  const iframe = document.getElementById('preview');
-  const errBox = document.getElementById('errorBox');
-  errBox.style.display = 'none';
-  errBox.textContent = '';
-
-  if (!code) {
-    errBox.style.display = 'block';
-    errBox.textContent = 'Chưa có code!';
-    return;
-  }
-
-  // Tạo document riêng hoàn toàn
-  const fullHTML = code.includes('<html') ? code : `
-    <!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{margin:0;background:#111;color:white;font-family:sans-serif;}</style></head>
-    <body>${code}</body></html>`;
-
-  try {
-    iframe.srcdoc = fullHTML;
-    // Bắt lỗi từ iframe (hạn chế vì cross-origin nhưng vẫn tốt hơn)
-    iframe.onload = () => {
-      try {
-        // Một số trình duyệt cho phép nếu same-origin (srcdoc)
-      } catch(e) {}
+    let state = {
+      pixels: 560, dailyClaimed: false, ownedSkins: ['default'], equippedSkin: 'default',
+      customColors: { head: '#f3d2b3', torso: '#ec4899', limbs: '#1e293b' },
+      friends: [], myGames: []
     };
-  } catch (e) {
-    errBox.style.display = 'block';
-    errBox.textContent = 'Lỗi: ' + e.message;
-  }
-}
 
-function stopGame() {
-  document.getElementById('preview').srcdoc = '<html><body style="background:#111;color:#94a3b8;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;font-family:sans-serif;">Đã dừng</body></html>';
-}
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.style.display = 'block';
+      clearTimeout(t._id); t._id = setTimeout(() => t.style.display = 'none', 2500);
+    }
 
-function fullscreenPreview() {
-  const iframe = document.getElementById('preview');
-  if (iframe.requestFullscreen) iframe.requestFullscreen();
-}
+    function updatePixelsUI() {
+      document.getElementById('pixelBalance').textContent = state.pixels;
+      document.getElementById('heroPixels').textContent = state.pixels;
+      document.getElementById('shopPixels').textContent = state.pixels;
+      playersDirectory[0].pixels = state.pixels;
+      renderAdminPlayers();
+    }
 
-// ===== Snow =====
-function createSnow() {
-  const snow = document.getElementById('snow');
-  for (let i = 0; i < 50; i++) {
-    const f = document.createElement('div');
-    f.className = 'flake';
-    f.style.left = Math.random() * 100 + 'vw';
-    f.style.width = f.style.height = (Math.random() * 4 + 2) + 'px';
-    f.style.animationDuration = (Math.random() * 8 + 6) + 's';
-    f.style.animationDelay = (Math.random() * 5) + 's';
-    snow.appendChild(f);
-  }
-}
+    function claimDaily() {
+      if (state.dailyClaimed) return showToast('Bạn đã nhận quà hôm nay rồi!');
+      state.dailyClaimed = true; state.pixels += 200; updatePixelsUI();
+      document.getElementById('dailyBtn').textContent = '🎁 Claimed today';
+      showToast('🎉 Nhận thành công +200 Pixels!');
+    }
 
-// Init
-createSnow();
-renderAvatars();
-renderSkins();
-renderGames();
-save();
-showPage('home');
+    function toggleBlur() {
+      document.body.classList.toggle('blur-on');
+      const on = document.body.classList.contains('blur-on');
+      document.getElementById('blurBtn').textContent = `◼ Blur background: ${on ? 'On' : 'Off'}`;
+    }
 
-// Gợi ý: paste sẵn game đá bóng để test
-document.getElementById('codeInput').value = `<!DOCTYPE html>
-<html lang="vi">
-<head>
-<meta charset="UTF-8">
-<title>Game Đá Bóng</title>
-<style>
-body{background:#1e272e;color:white;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;margin:0;}
-#scoreboard{font-size:24px;margin-bottom:10px;background:#2f3640;padding:8px 24px;border-radius:10px;}
-canvas{background:#2ecc71;border:4px solid white;border-radius:8px;}
-</style>
-</head>
-<body>
-<div id="scoreboard">Bạn: <span id="playerScore">0</span> - Máy: <span id="aiScore">0</span></div>
-<canvas id="gameCanvas" width="800" height="500"></canvas>
-<p>W A S D hoặc mũi tên để di chuyển</p>
+    function switchTab(tab) {
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.tab === tab));
+      document.querySelectorAll('.page').forEach(el => el.classList.toggle('active', el.id === 'tab-' + tab));
+      if (tab === 'avatar') resizeAvatarPreview();
+      if (tab === 'admin') { renderAdminPlayers(); renderAdminFeedbacks(); }
+    }
+
+    // ================= 3. ADMIN FUNCTIONS (KICK / BAN / TÌM KIẾM / UPDATE CODE / FEEDBACK) =================
+    function renderAdminPlayers() {
+      const q = (document.getElementById('adminPlayerSearch')?.value || '').toLowerCase();
+      const list = playersDirectory.filter(p =>
+        p.name.toLowerCase().includes(q) ||
+        p.activity.toLowerCase().includes(q) ||
+        p.skin.toLowerCase().includes(q)
+      );
+      document.getElementById('playerCount').textContent = list.length;
+
+      document.getElementById('adminPlayersTable').innerHTML = list.map(p => {
+        const statusMap = {
+          online: '<span class="status-pill st-online">● Online</span>',
+          kicked: '<span class="status-pill st-kicked">⚠ Kicked</span>',
+          banned: '<span class="status-pill st-banned">⛔ Banned</span>'
+        };
+        const actions = p.isSelf
+          ? '<span style="color:#64748b;font-size:12px">Chủ sở hữu</span>'
+          : `
+            <div style="display:flex; gap:5px; flex-wrap:wrap">
+              <button class="btn btn-warn btn-sm" onclick="adminPlayerAction('${p.id}','kick')">Kick</button>
+              ${p.status === 'banned'
+                ? `<button class="btn btn-green btn-sm" onclick="adminPlayerAction('${p.id}','unban')">Unban</button>`
+                : `<button class="btn btn-danger btn-sm" onclick="adminPlayerAction('${p.id}','ban')">Ban</button>`}
+              <button class="btn btn-dark btn-sm" onclick="adminPlayerAction('${p.id}','gift')">+100⬡</button>
+            </div>`;
+        return `
+          <tr>
+            <td><b>${p.name}</b><div style="font-size:11px;color:#94a3b8">${p.pixels} Pixels</div></td>
+            <td>${p.activity}</td>
+            <td>${p.skin}</td>
+            <td>${statusMap[p.status]}</td>
+            <td>${actions}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function adminPlayerAction(id, action) {
+      const p = playersDirectory.find(x => x.id === id);
+      if (!p) return;
+      if (action === 'kick') {
+        p.status = 'kicked';
+        p.activity = 'Đã bị Admin Stark kick khỏi phòng';
+        showToast(`👢 Đã Kick người chơi ${p.name}!`);
+      } else if (action === 'ban') {
+        p.status = 'banned';
+        p.activity = 'Tài khoản bị khóa vĩnh viễn';
+        showToast(`⛔ Đã Ban người chơi ${p.name}!`);
+      } else if (action === 'unban') {
+        p.status = 'online';
+        p.activity = 'Vừa quay lại sảnh GameVerse';
+        showToast(`✅ Đã gỡ Ban cho ${p.name}!`);
+      } else if (action === 'gift') {
+        p.pixels += 100;
+        showToast(`🎁 Đã tặng +100 Pixels cho ${p.name}!`);
+      }
+      renderAdminPlayers();
+    }
+
+    // Đưa code game mới lên hệ thống
+    function loadAdminCodeFile(e) {
+      const file = e.target.files[0]; if (!file) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        document.getElementById('newGameCode').value = ev.target.result;
+        if (!document.getElementById('newGameTitle').value) {
+          document.getElementById('newGameTitle').value = file.name.replace(/\.[^/.]+$/, '');
+        }
+        showToast('📂 Đã nạp file code vào trình cập nhật!');
+      };
+      r.readAsText(file);
+    }
+
+    function fillSampleUpdateCode() {
+      document.getElementById('newGameTitle').value = 'Star Catcher Arcade';
+      document.getElementById('newGameIcon').value = '🌠';
+      document.getElementById('newGameCode').value = `<!DOCTYPE html>
+<html><body style="margin:0;overflow:hidden;background:#070b1e;color:#fff;font-family:sans-serif">
+<canvas id="c"></canvas>
 <script>
-const canvas=document.getElementById('gameCanvas');
-const ctx=canvas.getContext('2d');
-let playerScore=0,aiScore=0;
-const goalHeight=160,goalTop=(canvas.height-goalHeight)/2;
-const ball={x:400,y:250,radius:12,vx:0,vy:0,friction:0.985};
-const player={x:150,y:250,radius:22,speed:5,color:'#3498db'};
-const ai={x:650,y:250,radius:22,speed:3.3,color:'#e74c3c'};
-const keys={};
-window.addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
-window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-function reset(){ball.x=400;ball.y=250;ball.vx=0;ball.vy=0;player.x=150;player.y=250;ai.x=650;ai.y=250;}
-function collide(e){const dx=ball.x-e.x,dy=ball.y-e.y,d=Math.hypot(dx,dy);if(d<e.radius+ball.radius){const a=Math.atan2(dy,dx);ball.vx=Math.cos(a)*10;ball.vy=Math.sin(a)*10;const o=e.radius+ball.radius-d;ball.x+=Math.cos(a)*o;ball.y+=Math.sin(a)*o;}}
-function update(){
-if(keys['arrowup']||keys['w'])player.y-=player.speed;
-if(keys['arrowdown']||keys['s'])player.y+=player.speed;
-if(keys['arrowleft']||keys['a'])player.x-=player.speed;
-if(keys['arrowright']||keys['d'])player.x+=player.speed;
-player.x=Math.max(player.radius,Math.min(800-player.radius,player.x));
-player.y=Math.max(player.radius,Math.min(500-player.radius,player.y));
-if(ai.y<ball.y-5)ai.y+=ai.speed;else if(ai.y>ball.y+5)ai.y-=ai.speed;
-if(ai.x<ball.x-5&&ball.x>400)ai.x+=ai.speed;else if(ai.x>ball.x+5)ai.x-=ai.speed;
-ai.x=Math.max(ai.radius,Math.min(800-ai.radius,ai.x));
-ai.y=Math.max(ai.radius,Math.min(500-ai.radius,ai.y));
-collide(player);collide(ai);
-ball.x+=ball.vx;ball.y+=ball.vy;ball.vx*=ball.friction;ball.vy*=ball.friction;
-if(ball.y-ball.radius<0||ball.y+ball.radius>500){ball.vy*=-0.8;ball.y=ball.y<ball.radius?ball.radius:500-ball.radius;}
-if(ball.x-ball.radius<0){if(ball.y>goalTop&&ball.y<goalTop+goalHeight){aiScore++;document.getElementById('aiScore').textContent=aiScore;reset();}else{ball.vx*=-0.8;ball.x=ball.radius;}}
-else if(ball.x+ball.radius>800){if(ball.y>goalTop&&ball.y<goalTop+goalHeight){playerScore++;document.getElementById('playerScore').textContent=playerScore;reset();}else{ball.vx*=-0.8;ball.x=800-ball.radius;}}
+const c=document.getElementById('c'),ctx=c.getContext('2d');
+c.width=innerWidth;c.height=innerHeight;
+let px=c.width/2,score=0,star={x:Math.random()*c.width,y:0};
+onmousemove=e=>px=e.clientX;
+function loop(){
+  ctx.fillStyle='rgba(7,11,30,0.35)';ctx.fillRect(0,0,c.width,c.height);
+  star.y+=6;
+  if(star.y>c.height-40&&Math.abs(star.x-px)<55){score++;star={x:Math.random()*c.width,y:0};}
+  if(star.y>c.height)star={x:Math.random()*c.width,y:0};
+  ctx.fillStyle='#38bdf8';ctx.fillRect(px-45,c.height-30,90,14);
+  ctx.fillStyle='#facc15';ctx.beginPath();ctx.arc(star.x,star.y,11,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='20px sans-serif';ctx.fillText('GameVerse Score: '+score,20,36);
+  requestAnimationFrame(loop);
 }
-function draw(){
-ctx.clearRect(0,0,800,500);
-ctx.fillStyle='#27ae60';for(let i=0;i<800;i+=80)ctx.fillRect(i,0,40,500);
-ctx.strokeStyle='rgba(255,255,255,0.8)';ctx.lineWidth=4;
-ctx.beginPath();ctx.moveTo(400,0);ctx.lineTo(400,500);ctx.stroke();
-ctx.beginPath();ctx.arc(400,250,60,0,Math.PI*2);ctx.stroke();
-ctx.fillStyle='rgba(52,152,219,0.5)';ctx.fillRect(0,goalTop,10,goalHeight);
-ctx.strokeRect(0,goalTop,60,goalHeight);
-ctx.fillStyle='rgba(231,76,60,0.5)';ctx.fillRect(790,goalTop,10,goalHeight);
-ctx.strokeRect(740,goalTop,60,goalHeight);
-[player,ai,ball].forEach(o=>{ctx.beginPath();ctx.arc(o.x,o.y,o.radius,0,Math.PI*2);ctx.fillStyle=o.color||'white';ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=3;ctx.stroke();});
-}
-function loop(){update();draw();requestAnimationFrame(loop);}
 loop();
-<\/script>
-</body>
-</html>`;
-</script>
-</body>
-</html>
+<\/script></body></html>`;
+    }
+
+    function publishAdminGame() {
+      const title = document.getElementById('newGameTitle').value.trim();
+      const icon = document.getElementById('newGameIcon').value.trim() || '🎮';
+      const code = document.getElementById('newGameCode').value.trim();
+      if (!title || !code) return showToast('⚠ Vui lòng nhập tên game và đoạn code!');
+
+      gamesList.unshift({
+        id: 'custom_' + Date.now(),
+        title,
+        players: 1,
+        color: 'linear-gradient(135deg,#06b6d4,#3b82f6)',
+        icon,
+        customCode: code
+      });
+      renderGames();
+      document.getElementById('newGameTitle').value = '';
+      document.getElementById('newGameCode').value = '';
+      showToast(`🚀 Đã cập nhật & xuất bản "${title}" lên GameVerse!`);
+    }
+
+    function openCodeGame(game) {
+      document.getElementById('codeGameHeader').textContent = `🪐 ${game.title}`;
+      document.getElementById('codeGameFrame').srcdoc = game.customCode;
+      document.getElementById('codeGameOverlay').style.display = 'flex';
+    }
+    function closeCodeGame() {
+      document.getElementById('codeGameOverlay').style.display = 'none';
+      document.getElementById('codeGameFrame').srcdoc = '';
+    }
+
+    // Hệ thống Feedback gửi thẳng tới Admin
+    function submitFeedback() {
+      const sender = document.getElementById('fbSender').value.trim() || 'Anonymous Player';
+      const category = document.getElementById('fbCategory').value;
+      const text = document.getElementById('fbContent').value.trim();
+      if (!text) return showToast('⚠ Vui lòng nhập nội dung phản hồi!');
+
+      feedbacks.unshift({
+        id: Date.now(), sender, category, text, time: 'Vừa xong', unread: true
+      });
+      document.getElementById('fbContent').value = '';
+      updateUnreadBadge();
+      showToast('📨 Đã gửi Feedback thẳng tới hộp thư Admin!');
+    }
+
+    function updateUnreadBadge() {
+      const count = feedbacks.filter(f => f.unread).length;
+      const b = document.getElementById('fbUnreadBadge');
+      b.textContent = count;
+      b.style.display = count > 0 ? 'inline-block' : 'none';
+    }
+
+    function renderAdminFeedbacks() {
+      const el = document.getElementById('adminFeedbackList');
+      if (!feedbacks.length) {
+        el.innerHTML = '<div style="color:#94a3b8;font-size:13px">Chưa có phản hồi nào.</div>';
+        return;
+      }
+      el.innerHTML = feedbacks.map(f => `
+        <div class="fb-item" style="${f.unread ? 'border-color:#60a5fa' : ''}">
+          <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:6px">
+            <span><b>${f.sender}</b> • <span style="color:#60a5fa">${f.category}</span></span>
+            <span style="color:#94a3b8">${f.time}</span>
+          </div>
+          <div style="font-size:13px; color:#e2e8f0; line-height:1.45">${f.text}</div>
+        </div>`).join('');
+    }
+
+    function clearReadFeedback() {
+      feedbacks.forEach(f => f.unread = false);
+      updateUnreadBadge();
+      renderAdminFeedbacks();
+      showToast('Đã đánh dấu đọc toàn bộ phản hồi');
+    }
+
+    // ================= 4. NHÂN VẬT 3D CÓ KHỚP & SKIN =================
+    function buildCharacterMesh(skinId, customColors) {
+      const skin = SKINS.find(s => s.id === skinId) || SKINS[0];
+      const useCustom = skin.id === 'default';
+      const cHead = useCustom ? customColors.head : skin.head;
+      const cTorso = useCustom ? customColors.torso : skin.torso;
+      const cLimbs = useCustom ? customColors.limbs : skin.limbs;
+      const cArms = useCustom ? customColors.head : skin.arms;
+
+      const root = new THREE.Group();
+      const matHead = new THREE.MeshStandardMaterial({ color: cHead, roughness: 0.45 });
+      const matTorso = new THREE.MeshStandardMaterial({ color: cTorso, roughness: 0.5 });
+      const matLimbs = new THREE.MeshStandardMaterial({ color: cLimbs, roughness: 0.6 });
+      const matArms = new THREE.MeshStandardMaterial({ color: cArms, roughness: 0.45 });
+
+      function part(w, h, d, m, y) {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+        mesh.position.y = y; mesh.castShadow = true; mesh.receiveShadow = true;
+        return mesh;
+      }
+
+      root.add(part(1.0, 1.2, 0.5, matTorso, 1.8));
+      root.add(part(0.76, 0.76, 0.76, matHead, 2.86));
+
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+      const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.14, 0.04), eyeMat);
+      eyeL.position.set(-0.16, 2.92, 0.39);
+      const eyeR = eyeL.clone(); eyeR.position.x = 0.16;
+      const smile = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.06, 0.04), eyeMat);
+      smile.position.set(0, 2.7, 0.39);
+      root.add(eyeL, eyeR, smile);
+
+      if (skin.hat === 'crown' || skin.hat === 'crown_dark') {
+        const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.32, 0.28, 6),
+          new THREE.MeshStandardMaterial({ color: skin.hat === 'crown' ? 0xfacc15 : 0x991b1b, metalness: 0.6 }));
+        crown.position.y = 3.38; root.add(crown);
+      } else if (skin.hat === 'wizard' || skin.hat === 'santa') {
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.75, 12),
+          new THREE.MeshStandardMaterial({ color: skin.hat === 'santa' ? 0xdc2626 : 0x4338ca }));
+        cone.position.y = 3.6; root.add(cone);
+      } else if (skin.hat === 'visor') {
+        const visor = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.22, 0.8),
+          new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x06b6d4, emissiveIntensity: 0.6 }));
+        visor.position.y = 2.92; root.add(visor);
+      } else if (skin.hat === 'tophat') {
+        const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.45, 12), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+        hat.position.y = 3.45; root.add(hat);
+      }
+
+      const leftArm = new THREE.Group(); leftArm.position.set(-0.74, 2.35, 0);
+      leftArm.add(part(0.42, 1.15, 0.42, matArms, -0.52));
+      const rightArm = new THREE.Group(); rightArm.position.set(0.74, 2.35, 0);
+      rightArm.add(part(0.42, 1.15, 0.42, matArms, -0.52));
+      const leftLeg = new THREE.Group(); leftLeg.position.set(-0.26, 1.2, 0);
+      leftLeg.add(part(0.44, 1.2, 0.44, matLimbs, -0.6));
+      const rightLeg = new THREE.Group(); rightLeg.position.set(0.26, 1.2, 0);
+      rightLeg.add(part(0.44, 1.2, 0.44, matLimbs, -0.6));
+
+      root.add(leftArm, rightArm, leftLeg, rightLeg);
+      root.userData = { leftArm, rightArm, leftLeg, rightLeg };
+      return root;
+    }
+
+    // Preview Avatar
+    const avBox = document.getElementById('avatarPreviewBox');
+    const avScene = new THREE.Scene();
+    const avCam = new THREE.PerspectiveCamera(45, 320 / 440, 0.1, 50);
+    avCam.position.set(0, 2.2, 6.2);
+    const avRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    avRenderer.setSize(320, 440);
+    avBox.appendChild(avRenderer.domElement);
+    avScene.add(new THREE.HemisphereLight(0xffffff, 0x1e293b, 1.1));
+    const avDir = new THREE.DirectionalLight(0xffffff, 0.8); avDir.position.set(4, 8, 6); avScene.add(avDir);
+
+    let previewChar = null;
+    function rebuildPreviewCharacter() {
+      if (previewChar) avScene.remove(previewChar);
+      previewChar = buildCharacterMesh(state.equippedSkin, state.customColors);
+      avScene.add(previewChar);
+      const s = SKINS.find(x => x.id === state.equippedSkin) || SKINS[0];
+      playersDirectory[0].skin = s.name;
+      document.getElementById('heroThumb').innerHTML =
+        `<div style="height:100%;display:grid;place-items:center;font-size:48px;background:${s.torso}">${s.icon}</div>`;
+    }
+    function resizeAvatarPreview() {
+      const w = avBox.clientWidth || 320, h = avBox.clientHeight || 440;
+      avCam.aspect = w / h; avCam.updateProjectionMatrix(); avRenderer.setSize(w, h);
+    }
+    (function animAv() {
+      requestAnimationFrame(animAv);
+      if (previewChar) {
+        const t = Date.now() * 0.002;
+        previewChar.rotation.y = Math.sin(t * 0.6) * 0.45;
+        previewChar.userData.leftArm.rotation.x = Math.sin(t) * 0.15;
+        previewChar.userData.rightArm.rotation.x = -Math.sin(t) * 0.15;
+      }
+      avRenderer.render(avScene, avCam);
+    })();
+
+    // ================= 5. RENDER UI SWATCHES, SHOP, GAMES, FRIENDS =================
+    function renderSwatches() {
+      [{ id: 'skinSwatches', key: 'head' }, { id: 'shirtSwatches', key: 'torso' }, { id: 'pantsSwatches', key: 'limbs' }]
+        .forEach(g => {
+          document.getElementById(g.id).
